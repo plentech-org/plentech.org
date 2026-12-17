@@ -8,7 +8,8 @@ SET = ['Setting', 'Use it for', 'What it does']
 BACK = ['Round the back', 'One steel panel, held on with ordinary cross-head screws. Take it off and every part is in front of you. The small cover near the top hides the smart module tray. Leave it empty and there is no Wi-Fi inside at all.', 'back']
 BACK_PLAIN = ['Round the back', 'One steel panel, held on with ordinary cross-head screws. Take it off and every part is in front of you.', 'back']
 
-WASH_ROWS = [
+BTN = 'Sealed push buttons you can feel. No touch screen and no touch buttons, because those fail.'
+WASH_OLD = [
     ['Everyday', 'Cottons, mixed loads, most things', '40°, full spin. The one you’ll use nine times out of ten.'],
     ['Hot', 'Sheets, towels, nappies, work gear', '60°, full spin, longer wash.'],
     ['Delicates', 'Wool, silk, lace, anything fragile', '30°, gentle drum, slow spin.'],
@@ -18,19 +19,28 @@ WASH_ROWS = [
 
 STORY = {
     'washing-machines': {
-        'ctl': {'h': 'One dial. Five programs.', 'p': 'Pick what you’re washing. The machine sets the temperature, the spin and the water. There’s nothing else to choose, and nothing hidden in a menu.',
-                'cols': ['Program', 'Use it for', 'What it sets'], 'rows': WASH_ROWS + [['Delay button', 'Running it on solar, or off-peak', 'Each press adds an hour, up to 24.'], ['Start button', 'Starting and pausing', 'Press to start. Press again to pause and add something.']]},
+        'ctl': {'h': 'A dial, a screen and real buttons.', 'p': 'Turn the dial to what you’re washing and press Start. That’s all most loads need. Want it hotter, a slower spin or more water? Each has its own button: press it to step through the choices, and the screen shows what you picked.',
+                'cols': ['Program', 'Use it for', 'What it starts at'], 'rows': [
+                    ['Everyday', 'Cottons, mixed loads, most things', '40°, 1200 rpm', 'everyday'], ['Delicates', 'Silk, lace, anything fragile', '30°, 600 rpm, gentle drum', 'delicates'],
+                    ['Wool', 'Woollens and hand-wash labels', '30°, 400 rpm, barely moves', 'wool'], ['Bedding', 'Sheets, towels, doonas', '60°, 1400 rpm, extra water', 'bedding'],
+                    ['Quick', 'A few things, lightly worn', '30°, 1200 rpm, about 30 minutes', 'quick'], ['Rinse + spin', 'Hand-washed items, or just a spin', 'Cold rinse, 1200 rpm', 'rinse'],
+                    ['Drum clean', 'Once a month, with nothing in it', '90°. The only time you need 90', 'drum'],
+                    ['Temp button', 'Changing the temperature', 'Cold, 30, 40, 50, 60, 70, 80, 90'], ['Spin button', 'Changing the spin', 'No spin, 400, 600, 800, 1000, 1200, 1400'],
+                    ['Water button', 'Adding water', 'Auto (it weighs the load), or more'], ['Dose button (Extra)', 'How much detergent it adds', 'Auto, less, more'],
+                    ['Delay button', 'Running it on solar, or off-peak', 'Each press adds an hour, up to 24'], ['Start', 'Starting and pausing', 'Press again to pause and add something', 'start']]},
         'blocks': [
-            ['It weighs the wash', 'Every machine sold in Australia has to meet water and energy rules, so ours senses the load and uses only the water it needs. We don’t sell that as a feature. It’s just how a washing machine should work.', 'hero'],
+            ['Simple, not stripped', 'Seven programs cover what people actually wash. Everything else on a modern machine is those same programs with a different temperature or spin, so we gave you the buttons instead of thirty names.', 'hero'],
+            ['Buttons you can feel', BTN + ' The screen is a plain LED display that shows the time left and what you’ve set.', 'front'],
             ['A motor with no belt', 'The motor bolts straight to the drum. There’s no belt to slip or snap, it’s quiet, and it comes out with six bolts if it ever needs to.', 'side'],
             ['Steel where it matters', 'Steel cabinet, steel drum, metal door hinge. The panels are screwed on, not glued or clipped, so they come off and go back on as often as you like.', 'top'],
             ['Round the back', 'Hot and cold inlets, so solar hot water gets used. One steel panel on ordinary screws. The small cover near the top hides the smart module tray. Leave it empty and there is no Wi-Fi inside at all.', 'back'],
         ],
         'box': ['The washing machine', 'Hot and cold inlet hoses', 'Drain hose and hook', 'User manual, printed', 'Transit bolt caps'],
     },
+
     'heat-pump-dryers': {
         'ctl': {'h': 'One dial. Three heats and a timer.', 'p': 'Pick a heat and press Start. It feels how damp the clothes are and stops when they’re dry.', 'cols': SET,
-                'rows': [['Hot', 'Towels, sheets, cottons', 'Dries fastest. Stops when dry.'], ['Warm', 'Everyday clothes', 'Gentler heat. Stops when dry.'], ['Cool', 'Delicates, or airing things out', 'Lowest heat. Stops when dry.'],
+                'rows': [['Hot', 'Towels, sheets, cottons', 'Dries fastest. Stops when dry.', 'hot'], ['Warm', 'Everyday clothes', 'Gentler heat. Stops when dry.', 'warm'], ['Cool', 'Delicates, or airing things out', 'Lowest heat. Stops when dry.', 'cool'],
                          ['30 min', 'One damp thing', 'Runs for 30 minutes on warm.'], ['60 min', 'When you just want an hour', 'Runs for 60 minutes on warm.']]},
         'blocks': [
             ['No vent, no steamy laundry', 'A heat pump dryer pulls the water out of the air inside it and reuses the heat. Nothing gets blown into the room, so it can go in a cupboard, a bathroom or a hallway.', 'hero'],
@@ -69,28 +79,31 @@ STORY = {
         ],
         'box': ['Barrel vacuum', 'Hose, steel wand and floor head', '3 bags', 'User manual, printed'],
     },
-    'mops': {
+    'steam-mops': {
+        'ctl': {'h': 'A dial and a trigger.', 'p': 'Turn the dial for how much steam. Squeeze the trigger to make it.', 'cols': SET, 'rows': [['Low', 'Timber and laminate', 'A light mist.'], ['Medium', 'Tiles and vinyl', 'The everyday setting.'], ['High', 'Grout and sticky patches', 'Full steam.']]},
         'blocks': [
-            ['Tap water, nothing else', 'The steam mop boils plain tap water. No detergent, no cartridges. Descale it with vinegar now and then.', 'hero'],
-            ['Pads that go in the wash', 'Both mops come with three washable pads. Throw them in the washing machine. Any pad of the same size fits.', 'front'],
-            ['A steel handle', 'The handle is steel and comes apart in sections. If a section bends, you replace that section.', 'side'],
+            ['Tap water, nothing else', 'It boils plain tap water. No detergent, no cartridges. Descale it with vinegar now and then.', 'hero'],
+            ['Pads that go in the wash', 'Washable pads come in the box. Throw them in the washing machine. Any pad of the same size fits.', 'front'],
+            ['Pad or rotary', 'The pad mop is light and simple. The rotary mop has two pads that spin, so it scrubs dried-on mess without you leaning on it.', 'side'],
         ],
-        'box': ['The mop', '3 washable pads', 'User manual, printed'],
+        'box': ['The steam mop', 'Washable pads', 'Filling jug', 'User manual, printed'],
     },
+
     'ironing-and-steaming': {
-        'ctl': {'h': 'One dial.', 'p': 'Turn it to the fabric. The steam iron adds one steam switch.', 'cols': SET,
-                'rows': [['Low', 'Synthetics and silk', 'About 110°.'], ['Medium', 'Wool and blends', 'About 150°.'], ['High', 'Cotton and linen', 'About 200°.'], ['Steam switch', 'Steam irons only', 'Steam on or off.']]},
+        'ctl': {'h': 'One dial.', 'p': 'Turn it to the fabric. Press the button on the handle for steam.', 'cols': SET,
+                'rows': [['Low', 'Synthetics and silk', 'About 110°.'], ['Medium', 'Wool and blends', 'About 150°.'], ['High', 'Cotton and linen', 'About 200°.'], ['Steam button', 'A burst of steam', 'Hold it for more.']]},
         'blocks': [
-            ['It turns itself off', 'Leave it flat for 8 minutes and it switches off. Pick it up and it heats again.', 'hero'],
+            ['It turns itself off', 'Leave the iron flat for 8 minutes and it switches off. The steamer stops when its tank runs dry.', 'hero'],
             ['A cord you can replace', 'Cords are what kill irons. Ours unscrews and a new one goes on in fifteen minutes.', 'back'],
-            ['Vinegar, not cartridges', 'The steam iron and the garment steamer both descale with white vinegar. There’s nothing to buy.', 'side'],
+            ['Vinegar, not cartridges', 'Both descale with white vinegar. There’s nothing to buy.', 'side'],
         ],
-        'box': ['The iron', 'Filling jug (steam models)', 'User manual, printed'],
+        'box': ['The iron or steamer', 'Filling jug', 'User manual, printed'],
     },
+
     'wall-ovens': {
-        'ctl': {'h': 'Three knobs. Four functions.', 'p': 'The left knob picks how it cooks. The right knob sets the temperature. The middle one is the timer.', 'cols': SET,
-                'rows': [['Fan bake', 'Most things. Roasts, trays, biscuits', 'Heat from the back with the fan. Even on every shelf.'], ['Bake', 'Cakes, bread, slow cooking', 'Heat from top and bottom, no fan.'],
-                         ['Grill', 'Toasties, browning, snags', 'Heat from the top only.'], ['Fan grill', 'Chicken pieces, thick cuts', 'Grill with the fan, so it cooks through.'],
+        'ctl': {'h': 'Two knobs, a screen and a timer.', 'p': 'The left knob picks how it cooks. The right knob sets the temperature. The screen and three push buttons in the middle are the timer.', 'cols': SET,
+                'rows': [['Fan bake', 'Most things. Roasts, trays, biscuits', 'Heat from the back with the fan. Even on every shelf.', 'fan'], ['Bake', 'Cakes, bread, slow cooking', 'Heat from top and bottom, no fan.', 'bake'],
+                         ['Grill', 'Toasties, browning, snags', 'Heat from the top only.', 'grill'], ['Fan grill', 'Chicken pieces, thick cuts', 'Grill with the fan, so it cooks through.', 'fan'],
                          ['Temperature', '50° to 250°', 'A light goes out when it’s up to heat.'], ['Timer', 'Up to 2 hours', 'Rings and turns the oven off.']]},
         'blocks': [
             ['Knobs you can use with wet hands', 'No touch screen and no menus. Turn a knob and it does what the knob says.', 'hero'],
@@ -99,6 +112,12 @@ STORY = {
             BACK,
         ],
         'box': ['The oven', '2 wire shelves and a baking tray', 'Telescopic runners', 'User manual, printed'],
+    },
+    'freestanding-ovens': {
+        'ctl': {'h': 'Knobs for everything.', 'p': 'A knob for each cooking zone on the left. Oven function and temperature on the right. The screen and three buttons in the middle are the timer.', 'cols': SET,
+                'rows': [['Zone knobs', 'Each cooking zone', 'Turn for heat, 1 to 9. Push and hold for boost.'], ['Fan bake', 'Most things', 'Heat from the back with the fan.', 'fan'], ['Bake', 'Cakes, bread, slow cooking', 'Heat from top and bottom.', 'bake'], ['Grill', 'Toasties and browning', 'Heat from the top.', 'grill'], ['Fan grill', 'Chicken pieces, thick cuts', 'Grill with the fan.', 'fan'], ['Timer', 'Up to 2 hours', 'Rings and turns the oven off.', 'timer']]},
+        'blocks': [['Slides into the old gap', 'Standard 60 or 90 cm wide and 900 mm high, so it fits where the old stove was.', 'hero'], ['Buttons you can feel', BTN, 'front'], ['A door that lifts off', 'Flip two hinge clips and the oven door lifts off for cleaning.', 'side'], BACK],
+        'box': ['The oven', '2 wire shelves and a baking tray', 'Anti-tilt bracket', 'User manual, printed'],
     },
     'induction-cooktops': {
         'ctl': {'h': 'One knob for each zone.', 'p': 'Turn it up, turn it down. Push it in for boost. That’s how a cooktop should work.', 'cols': SET,
@@ -133,16 +152,21 @@ STORY = {
         'box': ['The microwave', 'Glass turntable and ring', 'User manual, printed'],
     },
     'dishwashers': {
-        'ctl': {'h': 'One dial. Four programs.', 'p': 'Pick one and press Start.', 'cols': ['Program', 'Use it for', 'What it sets'],
-                'rows': [['Everyday', 'A normal mixed load', '55°, about an hour and a half.'], ['Heavy', 'Pots, pans, baked-on trays', '70°, longer wash.'], ['Quick', 'Lightly dirty, needed soon', '30 minutes.'], ['Rinse', 'Half a load waiting for later', 'Cold rinse so nothing dries on.']]},
+        'ctl': {'h': 'Five programs. The buttons are on the door edge.', 'p': 'Open the door and the buttons are along the top edge, away from splashes and little fingers. Press a program, press Start, shut the door. The screen on the front shows how long is left.',
+                'cols': ['Program', 'Use it for', 'What it sets'], 'rows': [
+                    ['Everyday', 'A normal mixed load', '55°, about an hour and a half', 'plate'], ['Heavy', 'Pots, pans, baked-on trays', '70°, longer wash', 'heavy'], ['Glassware', 'Glasses and anything fragile', '45°, gentle spray', 'glass'],
+                    ['Quick', 'Lightly dirty, needed soon', '30 minutes', 'quick'], ['Rinse', 'Half a load waiting for later', 'Cold rinse so nothing dries on', 'rinse'],
+                    ['Delay', 'Running it on solar, or off-peak', 'Each press adds an hour, up to 24', 'delay'], ['Start', 'Starting', 'Press, then shut the door', 'start']]},
         'blocks': [
-            ['Any detergent', 'Tablets, powder or liquid, from any brand. It doesn’t know or care.', 'hero'],
-            ['Dries with the door', 'When it finishes, the door pops open a few centimetres and the dishes dry by themselves. No heating element running for an hour.', 'side'],
-            ['Parts sold one at a time', 'A wheel, a spray arm, a rack. If one thing breaks you buy that one thing.', 'front'],
+            ['A clean front', 'With the buttons inside, the front is just a handle and a small screen that shows the time left.', 'hero'],
+            ['Buttons you can feel', BTN, 'front'],
+            ['Any detergent', 'Tablets, powder or liquid, from any brand. It doesn’t know or care.', 'side'],
+            ['Dries with the door', 'When it finishes, the door pops open a few centimetres and the dishes dry by themselves.', 'top'],
             BACK,
         ],
         'box': ['The dishwasher', 'Inlet and drain hoses', 'Cutlery tray', 'User manual, printed'],
     },
+
     'fridges': {
         'ctl': {'h': 'Two dials, inside.', 'p': 'One for the fridge and one for the freezer. Colder one way, warmer the other.', 'cols': SET,
                 'rows': [['Fridge dial', '1 to 7', 'Set it to 4 and leave it.'], ['Freezer dial', '1 to 7', 'Set it to 4 and leave it.']]},
@@ -175,10 +199,12 @@ STORY = {
         'box': ['The chest freezer', '2 wire baskets', 'Lid lock keys', 'User manual, printed'],
     },
     'kettles': {
-        'blocks': [['One switch', 'It boils water and turns itself off. That’s the whole job.', 'hero'], ['Steel inside', 'Stainless steel inside and out, with a lid wide enough to get your hand in for cleaning.', 'front'],
-                   ['The base comes apart', 'The switch and the element are the parts that fail in a kettle. Both are held in with screws.', 'back']],
+        'blocks': [['One switch', 'It boils water and turns itself off. That’s the whole job.', 'hero'], ['Steel or glass', 'The steel kettle is stainless inside and out. The glass one lights up while it heats, and its level marks are easy to read.', 'front'],
+                   ['The base comes apart', 'The switch and the element are the parts that fail in a kettle. Both are held in with screws.', 'back'],
+                   ['Smart, if you want it', 'Undo the plate under the base and the smart module slides in. Then Home Assistant can boil the kettle at a set time, so the water’s hot when you get up. Without the module there is no Wi-Fi inside.', 'side']],
         'box': ['Kettle and base', 'User manual, printed'],
     },
+
     'toasters': {
         'ctl': {'h': 'A lever and a dial.', 'p': 'Push the lever down. Turn the dial for lighter or darker.', 'cols': SET, 'rows': [['Browning dial', '1 to 6', 'Higher is darker.'], ['Lever', 'Start and stop', 'Lift it to pop the toast early.']]},
         'blocks': [['Wide, long slots', 'They fit thick bread, crumpets and the long slices from a proper loaf.', 'hero'], ['A crumb tray', 'Slides out from the bottom.', 'front'],
@@ -226,13 +252,14 @@ STORY = {
         'box': ['Fan, blades and downrod', 'Wall panel', 'User manual, printed'],
     },
     'pedestal-and-desk-fans': {
-        'ctl': {'h': 'Three buttons and a remote.', 'p': 'Everything on the remote is also on the fan.', 'cols': SET, 'rows': [['1, 2, 3', 'Speed', 'Push buttons on the fan.'], ['Swing', 'Side to side', 'Pull-up knob on the back.'], ['Timer', '1, 2 or 4 hours', 'On the remote.']]},
-        'blocks': [['A guard that unclips', 'Four clips and the front comes off, so you can wipe the blades.', 'hero'], ['A heavy base', 'It doesn’t tip when the dog walks past.', 'side'],
-                   ['A motor you can service', 'The motor, the switch and the cord are all replaceable. The small cover on the back is the smart module tray.', 'back']],
-        'box': ['The fan', 'Remote and batteries', 'User manual, printed'],
+        'ctl': {'h': 'Four buttons you can feel.', 'p': 'Off, 1, 2, 3. The Extra adds a small remote, and everything on the remote is also on the fan.', 'cols': SET, 'rows': [['0', 'Off', 'Push button on the pole.'], ['1, 2, 3', 'Speed', 'Push buttons on the pole.'], ['Swing', 'Side to side', 'Pull-up knob on the back of the motor.'], ['Timer (Extra)', '1, 2 or 4 hours', 'On the remote.']]},
+        'blocks': [['Two fans in one', 'The 40 cm fan’s pole unscrews in the middle. Use both halves for a pedestal fan, or just the top half for a desk fan. The 60 cm fan is pedestal only.', 'hero'], ['Or hang it on the wall', 'Pick the wall mount and it comes with a steel wall plate and arm instead of the pole and base.', 'side'],
+                   ['A guard that unclips', 'Four clips and the front comes off, so you can wipe the blades.', 'front'], ['A motor you can service', 'The motor, the switch and the cord are all replaceable. The smart module tray is on the back of the motor.', 'back']],
+        'box': ['The fan', 'Pole and base, or wall plate and arm', 'Remote and batteries (Extra)', 'User manual, printed'],
     },
+
     'dehumidifiers': {
-        'ctl': {'h': 'One dial.', 'p': 'Turn it to how dry you want the room.', 'cols': SET, 'rows': [['Dial', 'Damp to dry', 'It runs until the room gets there, then rests.'], ['Laundry switch (35 L)', 'Drying washing indoors', 'Runs flat out.']]},
+        'ctl': {'h': 'One dial and a screen.', 'p': 'Turn it to how dry you want the room. The screen shows the humidity now. The mini one just has an on and off button.', 'cols': SET, 'rows': [['Dial', 'Damp to dry', 'It runs until the room gets there, then rests.'], ['Laundry switch (35 L)', 'Drying washing indoors', 'Runs flat out.']]},
         'blocks': [['Tank or hose', 'Empty the tank, or plug in the hose and let it drain by itself.', 'hero'], ['It stops when it’s full', 'A float turns it off before the tank overflows.', 'front'], BACK],
         'box': ['The dehumidifier', 'Drain hose', 'User manual, printed'],
     },
@@ -252,7 +279,7 @@ STORY = {
         'box': ['Monitor and stand', 'USB-C, HDMI and power leads', 'User manual, printed'],
     },
     'tv-boxes': {
-        'ctl': {'h': 'A remote, not a keyboard.', 'p': 'Home, back, a ring to move around, and volume.', 'cols': SET, 'rows': [['Home', 'Back to your apps', 'One press.'], ['Ring and centre', 'Move and choose', 'Up, down, left, right, OK.'], ['Back', 'Go back', 'One press.'], ['Volume', 'Sound', 'Controls the TV or soundbar.']]},
+        'ctl': {'h': 'Two remotes to pick from.', 'p': 'The simple remote is small: home, back, a ring to move around, and volume. The full remote adds numbers and channel buttons for people who watch live TV. Both use real push buttons.', 'cols': SET, 'rows': [['Home', 'Back to your apps', 'One press.'], ['Ring and centre', 'Move and choose', 'Up, down, left, right, OK.'], ['Back', 'Go back', 'One press.'], ['Volume', 'Sound', 'Controls the TV or soundbar.']]},
         'blocks': [['A home screen with nothing to sell', 'Your apps and your inputs. No sponsored row and no suggestions.', 'hero'], ['Free-to-air built in', 'Plug in the antenna and watch TV. A second tuner lets you record one channel while you watch another.', 'back'],
                    ['Works with any screen', 'It clips to the back of our TVs, but it plugs into anything with HDMI.', 'top']],
         'box': ['TV box', 'Remote and batteries', 'HDMI and USB-C leads', 'Mounting clip', 'User manual, printed'],

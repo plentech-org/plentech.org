@@ -6,10 +6,12 @@
   var sel = {}, auto = {}, addSel = {}, esc = PT.esc;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var yaw = -28, pitch = 14, open = false, cur = null, curV = null;
-  function build(v) { return Models.build(v.k, v.p); }
-  function svg(v, px) { return P3.view(build(v), 'hero', { px: px }); }
-  function spin() { return P3.render(cur, { yaw: yaw, pitch: pitch, fit: 'spin', label: curV.n + ', drawing you can turn' }); }
+  var yaw = -28, pitch = 14, open = false, cur = null, curV = null, curKey = '', inside = false, labels = false, curIn = null;
+  function picks(v) { var o = {}; addonsOf(v).forEach(function (g) { if (g.type === 'pick') o[g.label] = g.opts[addSel[g.id] === undefined ? g.d : addSel[g.id]][0]; }); return o; }
+  function build(v, extra) { var q = {}, k; for (k in v.p) q[k] = v.p[k]; q.opt = picks(v); for (k in (extra || {})) q[k] = extra[k]; return Models.build(v.k, q); }
+  function svg(v, px) { return P3.view(Models.build(v.k, v.p), 'hero', { px: px }); }
+  function shown() { if (inside && cur.inside) { if (!curIn) curIn = build(curV, { open: 1 }); return curIn; } return cur; }
+  function spin() { return P3.render(shown(), { yaw: yaw, pitch: pitch, fit: 'spin', labels: labels, label: curV.n + ', drawing you can turn' }); }
   function match(upto) {
     return F.variants.filter(function (v) {
       for (var i = 0; i < upto; i++) { var k = F.dims[i].k; if (sel[k] !== undefined && v.a[k] !== undefined && v.a[k] !== sel[k]) return false; }
@@ -86,17 +88,18 @@
   function saveId(v) { return v.id + '|' + chosen(v).join('|'); }
   function isSaved(v) { var id = saveId(v); return PT.get().some(function (x) { return x.id === id; }); }
 
-  function plate(view, cap) { return '<figure class="shot"><div>' + P3.view(cur, view, {}) + '</div>' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
+  function plate(view, cap, lab) { var sc = view === 'inside' ? (curIn || (curIn = build(curV, { open: 1 }))) : cur; return '<figure class="shot' + (lab ? ' big' : '') + '"><div>' + P3.view(sc, view, { labels: lab }) + '</div>' + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>'; }
   function summary(v) {
-    if (curV !== v) { cur = build(v); curV = v; }
+    var key = v.id + JSON.stringify(picks(v));
+    if (curKey !== key) { curV = v; cur = build(v); curIn = null; curKey = key; if (!cur.inside) inside = false; }
     var tier = v.a.range, opts = chosen(v), saved = isSaved(v), S = F.story || {};
     var chips = (tier && tier !== 'Standard' && F.tiers ? '<span class="chip ' + (tier === 'Extra' ? 'blue' : (tier === 'Family' ? 'dark' : '')) + '">' + esc(tier) + '</span>' : '') +
       (v.m ? '<span class="chip">Smart module slot</span>' : '');
     var body = v.n + (opts.length ? '\n' + opts.map(function (o) { return '+ ' + o; }).join('\n') : '');
     var mail = 'mailto:' + F.email + '?subject=' + encodeURIComponent("I'd buy: " + v.n) + '&body=' + encodeURIComponent("I'd buy this if it were real:\n\n" + body + '\n');
-    var vb = [['hero', 'Angle'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back'], ['top', 'Top']].map(function (x) { return '<button data-view="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    var vb = [['hero', 'Angle'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back'], ['top', 'Top']].concat(cur.inside ? [['inside', 'Inside']] : []).map(function (x) { return '<button data-view="' + x[0] + '">' + x[1] + '</button>'; }).join('');
     var h = '<div class="summary-top"><div class="viewer"><div class="plate" id="stage" tabindex="0" role="application" aria-label="Turn the drawing with the arrow keys">' + spin() + '</div>' +
-      '<div class="vbar"><span class="mono">DRAG TO TURN IT</span><span class="vbtns">' + vb + '</span></div></div><div class="pick">' +
+      '<div class="vbar"><span class="vbtns">' + vb + '</span><button class="lab" id="labels" aria-pressed="' + labels + '">' + (labels ? 'Hide the names' : 'Show what’s what') + '</button></div><span class="mono hint">DRAG TO TURN IT</span></div><div class="pick">' +
       '<div class="eyebrow">Your pick</div>' + (chips ? '<div class="chips">' + chips + '</div>' : '') +
       '<h2>' + esc(v.n) + '</h2><p class="line">' + esc(v.l) + '</p><div class="price">Price to come</div>' +
       (opts.length ? '<ul class="with">' + opts.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' : '') +
@@ -112,14 +115,14 @@
     if (S.ctl) {
       var c = S.ctl;
       h += '<section class="lm"><div class="eyebrow">The controls</div><h3>' + esc(c.h) + '</h3><p class="lead">' + esc(c.p) + '</p>' +
-        (cur.ctl ? '<div class="ctl-shot">' + P3.view(cur, cur.ctlView || 'front', { vb: cur.ctl, label: 'The controls' }) + '</div>' : '') +
+        (cur.ctlScene ? '<div class="ctl-shot">' + P3.view(cur.ctlScene, cur.ctlView || 'front', { label: 'The controls' }) + '</div>' : cur.ctl ? '<div class="ctl-shot">' + P3.view(cur, cur.ctlView || 'front', { vb: cur.ctl, label: 'The controls' }) + '</div>' : '') +
         '<div class="tbl"><table class="t"><thead><tr>' + c.cols.map(function (x) { return '<th scope="col">' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        c.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+        c.rows.map(function (r) { return '<tr><th scope="row">' + (r[3] ? Models.icon(r[3], 22) : '') + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
     }
     (S.blocks || []).forEach(function (b, i) {
       h += '<section class="lm feat' + (i % 2 ? ' flip' : '') + '"><div class="txt"><div class="eyebrow">' + ('0' + (i + 1)) + '</div><h3>' + esc(b[0]) + '</h3><p class="lead">' + esc(b[1]) + '</p></div>' + plate(b[2]) + '</section>';
     });
-    h += '<section class="lm"><div class="eyebrow">All the way round</div><h3>Every side of it.</h3><div class="views">' + plate('front', 'Front') + plate('side', 'Side') + plate('back', 'Back') + plate('top', 'Top') + '</div></section>';
+    h += '<section class="lm"><div class="eyebrow">All the way round</div><h3>Every side of it.</h3><p class="lead">The front and back have every part named. Turn the drawing at the top of the page to see any other angle.</p><div class="views two">' + plate('front', 'Front', 1) + plate('back', 'Back', 1) + (cur.inside ? plate('inside', 'Inside (door not shown)', 1) : '') + '</div><div class="views">' + plate('side', 'Side') + plate('top', 'Top') + plate('hero', 'Angle') + '</div></section>';
     h += '<div class="detail-band"><div class="detail-grid detail">' +
       '<div><h3>What it does</h3><ul class="ticks yes">' + v.d.map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div>' +
       '<div><h3>What it doesn’t do</h3><ul class="ticks no">' + F.doesnt.map(function (x) { return '<li><span>' + esc(x) + '</span></li>'; }).join('') + '</ul></div></div></div>';
@@ -168,12 +171,13 @@
   });
   sumEl.addEventListener('click', function (e) {
     var vb = e.target.closest('[data-view]');
-    if (vb) { var a = P3.VIEWS[vb.getAttribute('data-view')]; yaw = a[0]; pitch = a[1]; turn(); return; }
+    if (vb) { var nm = vb.getAttribute('data-view'), a = P3.VIEWS[nm]; inside = nm === 'inside'; yaw = a[0]; pitch = a[1]; turn(); return; }
+    if (e.target.closest('#labels')) { labels = !labels; var lb = document.getElementById('labels'); lb.setAttribute('aria-pressed', labels); lb.textContent = labels ? 'Hide the names' : 'Show what’s what'; turn(); return; }
     if (e.target.closest('#more')) { open = !open; render(); var m = document.getElementById('more'); if (m) m.focus({ preventScroll: true }); if (open) go('learn'); return; }
     var b = e.target.closest('#save'); if (!b) return;
     var v = match(F.dims.length)[0], id = saveId(v), list = PT.get();
     if (isSaved(v)) list = list.filter(function (x) { return x.id !== id; });
-    else list.push({ id: id, name: v.n, kind: v.k, p: v.p, href: F.path + 'index.html#' + v.id, opts: chosen(v) });
+    else list.push({ id: id, name: v.n, kind: v.k, p: (function () { var q = {}, k; for (k in v.p) q[k] = v.p[k]; q.opt = picks(v); return q; })(), href: F.path + 'index.html#' + v.id, opts: chosen(v) });
     PT.set(list); render(); var s = document.getElementById('save'); if (s) s.focus({ preventScroll: true });
   });
 

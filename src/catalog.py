@@ -58,24 +58,24 @@ def washers():
     out = []
     fd = {7: '600 × 550 × 850 mm', 8: '600 × 600 × 850 mm', 10: '600 × 640 × 850 mm'}
     td = {7: '560 × 580 × 950 mm', 8: '600 × 620 × 980 mm', 10: '640 × 670 × 1000 mm'}
-    base = ['Five programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Weighs the load and uses only the water it needs',
+    base = ['Seven programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Change the temperature, spin or water with one button each', 'Weighs the load and uses only the water it needs',
             'Direct-drive motor with no belt to wear out', 'Delay start, set with one button', 'Plain fault codes, explained on a sticker inside the door',
             'Hot and cold water inlets, so solar hot water gets used']
     for kg in (7, 8, 10):
         for t in (ESS, EXT):
             e = t == ESS
             out.append(V(nm(f'{kg} kg front-load washing machine', t), {'type': 'Front load', 'size': f'{kg} kg', 'range': t}, 'washer',
-                f'{kg} kg drum, five programs, one dial.' if e else 'The same machine, with a drum light and automatic dosing.',
-                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '5 on one dial'], ['Spin speed', 'Up to 1400 rpm, set by the program'], ['Size (W × D × H)', fd[kg]],
-                 ['Motor', 'Brushless, direct drive'], ['Load sensing', 'Yes'], ['Drum light', 'No' if e else 'Yes'], ['Automatic dosing', 'No' if e else 'Yes, liquid and softener, with pre-wash'],
+                f'{kg} kg drum. One dial, a plain screen and real buttons.' if e else 'The same machine, with a drum light and automatic dosing.',
+                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '7 on one dial'], ['Temperature', 'Cold, 30, 40, 50, 60, 70, 80 or 90°'], ['Spin', 'No spin, 400, 600, 800, 1000, 1200 or 1400 rpm'], ['Water', 'Auto, or add more'], ['Controls', 'Dial, LED screen and sealed push buttons'], ['Size (W × D × H)', fd[kg]],
+                 ['Motor', 'Brushless, direct drive'], ['Load sensing', 'Yes'], ['Drum light', 'No' if e else 'Yes'], ['Automatic dosing', 'No' if e else 'Yes, liquid and softener, with pre-wash. Dose: auto, less or more'],
                  ['Energy rating (target)', '5 stars'], ['Water rating (target)', '5 stars'], ['Power', '230 V / 50 Hz / 10 A plug'], ['Cabinet', 'Powder-coated steel, screwed not glued']],
                 base if e else [SAME, 'Drum light, so you can find the last sock', 'Automatic dosing: fill the tanks with liquid and softener about once a month',
                                 'Pre-wash button, with its own dose, for the really dirty loads'], 1))
     for kg in (7, 8, 10):
-        out.append(V(f'{kg} kg top-load washing machine', {'type': 'Top load', 'size': f'{kg} kg'}, 'toploader', f'{kg} kg steel tub, five programs, one dial.',
-            [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '5 on one dial'], ['Spin speed', 'Up to 1000 rpm, set by the program'], ['Size (W × D × H)', td[kg]],
+        out.append(V(f'{kg} kg top-load washing machine', {'type': 'Top load', 'size': f'{kg} kg'}, 'toploader', f'{kg} kg steel tub. One dial, a plain screen and real buttons.',
+            [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '7 on one dial'], ['Temperature', 'Cold, 30, 40, 50 or 60°'], ['Spin', 'No spin, 400, 600, 800 or 1000 rpm'], ['Water', 'Auto, or add more'], ['Controls', 'Dial, LED screen and sealed push buttons'], ['Size (W × D × H)', td[kg]],
              ['Motor', 'Brushless, direct drive'], ['Load sensing', 'Yes'], ['Lid', 'Soft-close glass'], ['Energy rating (target)', '4 stars'], ['Water rating (target)', '4 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
-            ['Five programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Weighs the load and uses only the water it needs', 'Direct-drive motor with no belt to wear out',
+            ['Seven programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Change the temperature, spin or water with one button each', 'Weighs the load and uses only the water it needs', 'Direct-drive motor with no belt to wear out',
              'Lid you can open mid-cycle to add the sock you dropped', 'Hot and cold water inlets, so solar hot water gets used'], 1))
     return out
 
@@ -88,7 +88,7 @@ def heatpumps():
             e = t == ESS
             out.append(V(nm(f'{kg} kg heat pump dryer', t), {'size': f'{kg} kg', 'range': t}, 'dryer',
                 f'{kg} kg. Three heats, one dial, no vent needed.' if e else 'The same dryer, with a drum light.',
-                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Type', 'Heat pump, no vent needed'], ['Settings', 'Hot, Warm, Cool and a timer, on one dial'], ['Size (W × D × H)', d[kg]],
+                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Type', 'Heat pump, no vent needed'], ['Settings', 'Hot, Warm, Cool and a timer, on one dial'], ['Controls', 'Dial, LED screen and sealed push buttons'], ['Size (W × D × H)', d[kg]],
                  ['Stops when dry', 'Yes, it senses the moisture'], ['Door', 'Hinge swaps to either side'], ['Drum light', 'No' if e else 'Yes'],
                  ['Water', 'Tank or drain hose, both in the box'], ['Energy rating (target)', '9 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
                 ['Hot, Warm or Cool on one dial, and it stops by itself when the clothes are dry', 'A plain timer for when you just want 30 or 60 minutes', 'Lint filter and condenser filter both pull out by hand',
@@ -134,35 +134,31 @@ LAUNDRY = {'key': 'laundry', 'title': 'Laundry', 'long': 'Laundry, cleaning and 
       ['Three power levels on one switch', 'Battery clips out, so a worn one is a 5 second swap', 'Washable filter and bin', 'Charges over USB-C with any decent charger']),
     V('Stick vacuum Extra', {'range': EXT}, 'vacuum', 'A bigger battery, a stronger motor and a second floor head.', [['Run time', 'Up to 70 minutes'], ['Battery', 'Larger clip-out pack, fits the Essential too'], ['Bin', '0.8 L, washable'], ['Filter', 'Washable, standard size'], ['Floor heads', 'Carpet head and soft hard-floor head'], ['Charging', 'USB-C'], ['Weight', '2.9 kg']],
       [SAME, 'Runs for up to 70 minutes', 'Stronger motor for carpet and pet hair', 'Second soft head for hard floors'])]},
-  {'id': 'barrel-vacuums', 'sec': 'Cleaning', 'title': 'Barrel vacuum', 'sum': 'Corded and bagged', 'tile': ['vacuum'], 'fw': 0,
+  {'id': 'barrel-vacuums', 'sec': 'Cleaning', 'title': 'Barrel vacuum', 'sum': 'Corded and bagged', 'tile': ['vacuum:Barrel'], 'fw': 0,
    'blurb': 'Corded, bagged and strong. The one that lasts.',
    'doesnt': ['Need bags only we sell', 'Use odd-sized tools', 'Hide screws under glued panels', 'Stop working when a newer one comes out'],
    'dims': [],
    'parts': [['Motor brushes', 'Medium · 20 min'], ['Power cord', 'Medium · 20 min'], ['Hose', 'Easy · 2 min'], ['Floor head', 'Easy · 1 min'], ['Filter set', 'Easy · 1 min']],
    'variants': [V('Barrel vacuum', {}, 'vacuum', 'Corded, bagged and strong. The one that lasts.', [['Power', '1400 W'], ['Bag', '3 L, standard size sold everywhere'], ['Cord', '8 m, replaceable'], ['Hose', 'Standard 32 mm fittings'], ['Weight', '5.2 kg']],
       ['One power dial', 'Takes standard bags and 32 mm tools from any brand', 'Motor brushes and cord are replaceable', 'Metal wand that doesn’t snap'])]},
-  {'id': 'mops', 'sec': 'Cleaning', 'title': 'Mops', 'sum': 'Steam mop and flat mop', 'tile': ['steammop', 'mop'], 'fw': 0,
-   'blurb': 'One that steams and one that doesn’t.',
+  {'id': 'steam-mops', 'sec': 'Cleaning', 'title': 'Steam mops', 'sum': 'Pad or rotary', 'tile': ['steammop', 'steammop:Rotary'], 'fw': 0,
+   'blurb': 'Two steam mops. One with a flat pad, and one with two spinning pads that scrub for you.',
    'doesnt': ['Need pads only we sell', 'Need cleaning chemicals', 'Use a sealed tank you can’t descale', 'Snap at the handle'],
-   'dims': [dim('type', 'Steam mop or flat mop?', {'Steam mop': 'Cleans sealed hard floors with tap water and heat.', 'Flat mop': 'No power, no fuss. A steel handle and washable pads.'}, True)],
-   'parts': [['Mop pads (pack of 3)', 'Easy · 1 min'], ['Mop head', 'Easy · 1 min'], ['Water tank', 'Easy · 1 min'], ['Power cord', 'Medium · 20 min'], ['Handle section', 'Easy · 1 min']],
+   'dims': [dim('type', 'Which one?', {'Steam mop': 'A flat pad. Light and simple.', 'Rotary steam mop': 'Two spinning pads that scrub as they steam.'}, True)], 'parts': [],
    'variants': [
-    V('Steam mop', {'type': 'Steam mop'}, 'steammop', 'Steam from tap water, ready in 30 seconds.', [['Power', '1500 W'], ['Tank', '400 mL, lifts out'], ['Heat-up', 'About 30 seconds'], ['Pads', '3 washable pads in the box'], ['Cord', '6 m, replaceable']],
-      ['One switch and a steam dial', 'Uses plain tap water, no chemicals', 'Washable pads that go in the washing machine', 'Descales with vinegar, no cartridges']),
-    V('Flat mop', {'type': 'Flat mop'}, 'mop', 'A steel handle, a swivel head and washable pads.', [['Handle', 'Steel, 1.4 m, in two sections'], ['Head', '40 cm, swivels flat under furniture'], ['Pads', '3 washable pads in the box'], ['Power', 'None']],
-      ['Mops the floor', 'Head swivels flat to get under furniture', 'Washable pads that go in the washing machine', 'Takes any 40 cm flat mop pad'])]},
-  {'id': 'ironing-and-steaming', 'sec': 'Ironing', 'title': 'Ironing and steaming', 'sum': 'Iron, steam iron or the set', 'tile': ['iron', 'steamer'], 'fw': 0,
-   'blurb': 'A plain iron, a steam iron, or a steam iron with a garment steamer.',
+    V('Steam mop', {'type': 'Steam mop'}, 'steammop', 'Steam from tap water, ready in 30 seconds.', [['Power', '1500 W'], ['Tank', '400 mL, lifts out'], ['Heat-up', 'About 30 seconds'], ['Steam', 'Low, medium and high, on a dial'], ['Pads', '3 washable pads in the box'], ['Cord', '6 m, replaceable']],
+      ['One steam dial and a trigger', 'Uses plain tap water, no chemicals', 'Washable pads that go in the washing machine', 'Descales with vinegar, no cartridges']),
+    V('Rotary steam mop', {'type': 'Rotary steam mop'}, 'steammop', 'Two spinning pads that scrub while they steam.', [['Power', '1600 W'], ['Tank', '450 mL, lifts out'], ['Heat-up', 'About 30 seconds'], ['Steam', 'Low, medium and high, on a dial'], ['Pads', '2 spinning pads, with 2 spare pairs in the box'], ['Cord', '6 m, replaceable']],
+      ['Two pads spin to scrub off dried-on mess', 'One steam dial and a trigger', 'Uses plain tap water, no chemicals', 'Washable pads that go in the washing machine', 'Pad motors unclip and swap by hand'])]},
+  {'id': 'ironing-and-steaming', 'sec': 'Ironing', 'title': 'Ironing and steaming', 'sum': 'Steam iron · garment steamer', 'tile': ['iron', 'steamer'], 'fw': 0,
+   'blurb': 'A steam iron for the board, and a garment steamer for clothes on the hanger. Buy either one.',
    'doesnt': ['Need cartridges or special water', 'Use a cord you can’t replace', 'Have a screen', 'Get thrown out over a worn thermostat'],
-   'dims': [dim('type', 'Which one?', {'Iron': 'Heat and weight, no water.', 'Steam iron': 'The everyday iron.', 'Steam iron and garment steamer': 'Both in one box, for shirts on the board and suits on the hanger.'}, True)],
-   'parts': [['Power cord', 'Easy · 15 min'], ['Thermostat', 'Medium · 20 min'], ['Water tank cap', 'Easy · 1 min'], ['Steamer hose', 'Easy · 2 min'], ['Soleplate', 'Medium · 30 min']],
+   'dims': [dim('type', 'Which one?', {'Steam iron': 'For shirts on the board.', 'Garment steamer': 'For suits, dresses and curtains on the hanger.'}, True)], 'parts': [],
    'variants': [
-    V('Iron', {'type': 'Iron'}, 'iron', 'Heats up and presses clothes. No water.', [['Power', '1200 W'], ['Soleplate', 'Stainless steel'], ['Cord', '2.5 m, replaceable'], ['Safety', 'Auto-off after 8 minutes flat']],
-      ['One temperature dial', 'Turns itself off if you leave it', 'Nothing to descale or refill', 'Cord and thermostat can be replaced']),
-    V('Steam iron', {'type': 'Steam iron'}, 'iron', 'Heats up, makes steam, presses clothes.', [['Power', '2400 W'], ['Tank', '350 mL'], ['Soleplate', 'Stainless steel'], ['Cord', '2.5 m, replaceable'], ['Safety', 'Auto-off after 8 minutes flat']],
-      ['One temperature dial and a steam switch', 'Turns itself off if you leave it', 'Descales with vinegar, no cartridges', 'Cord and thermostat can be replaced']),
-    V('Steam iron and garment steamer', {'type': 'Steam iron and garment steamer'}, 'steamer', 'The steam iron, plus an upright steamer for clothes on the hanger.', [['Iron', '2400 W steam iron, 350 mL tank'], ['Steamer', '1800 W, 1.5 L tank, 45 minutes of steam'], ['Stand', 'Steel pole with a hanger hook'], ['Cords', 'Replaceable on both'], ['Safety', 'Auto-off on both']],
-      ['Everything the steam iron does', 'Steams suits, dresses and curtains on the hanger', 'Both descale with vinegar, no cartridges', 'Each piece works, and can be repaired, without the other'])]},
+    V('Steam iron', {'type': 'Steam iron'}, 'iron', 'Heats up, makes steam, presses clothes.', [['Power', '2400 W'], ['Tank', '350 mL'], ['Soleplate', 'Stainless steel'], ['Controls', 'Temperature dial and a steam button'], ['Cord', '2.5 m, replaceable'], ['Safety', 'Auto-off after 8 minutes flat']],
+      ['One temperature dial and a steam button', 'Turns itself off if you leave it', 'Descales with vinegar, no cartridges', 'Cord and thermostat can be replaced']),
+    V('Garment steamer', {'type': 'Garment steamer'}, 'steamer', 'An upright steamer for clothes on the hanger.', [['Power', '1800 W'], ['Tank', '1.5 L, lifts off. About 45 minutes of steam'], ['Heat', 'Low and high, on a dial'], ['Stand', 'Steel telescopic pole with a hanger bar'], ['Cord', 'Replaceable'], ['Safety', 'Turns off when the tank is empty']],
+      ['Steams suits, dresses and curtains on the hanger', 'One dial: off, low, high', 'Descales with vinegar, no cartridges', 'Hose, head and pole all unscrew and swap'])]},
  ]}
 
 # ============================== KITCHEN ==============================
@@ -218,7 +214,7 @@ def dishwashers():
         for i, t in enumerate((ESS, EXT)):
             e = t == ESS
             out.append(V(nm(f'{w} cm dishwasher', t), {'size': f'{w} cm', 'range': t}, 'dishwasher' if w == 60 else 'slimdishwasher',
-                f'{places[i]} place settings, six programs, one dial.' if e else f'{places[i]} place settings, quieter, with a cutlery tray.',
+                f'{places[i]} place settings.' if e else f'{places[i]} place settings, quiet, with a cutlery tray and a clean front.',
                 [['Capacity', f'{places[i]} place settings'], ['Size (W × D × H)', d], ['Programs', '6 on one dial' if e else '8 on one dial'], ['Noise', '47 dB' if e else '43 dB'],
                  ['Energy rating (target)', ('4 stars' if w == 60 else '3.5 stars') if e else ('4.5 stars' if w == 60 else '4 stars')], ['Water rating (target)', '4.5 stars' if e else '5 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
                 ['Six programs on one dial, including a 30 minute quick wash', 'Takes any detergent: tablets, powder or liquid', 'Filter twists out for a rinse', 'Racks, wheels and spray arms sold one at a time'] if e else
@@ -283,6 +279,12 @@ KITCHEN = {'key': 'kitchen', 'title': 'Kitchen', 'long': 'Kitchen',
     oven('60 cm wall oven Extra', {'size': '60 cm', 'range': EXT}, 'oven', '72 L', '595 × 595 × 570 mm', FUNCS, 'The same oven, and it cleans itself.', [SAME, 'Cleans itself by burning spills to ash (pyrolytic)', 'Soft-close door']),
     oven('60 cm double wall oven', {'size': '60 cm double'}, 'doubleoven', '72 L and 46 L', '595 × 888 × 570 mm', FUNCS + ', in each oven', 'Two ovens in one tall cut-out.', ['Two separate ovens, each with its own knobs', 'Cook a roast and a dessert at different temperatures', 'Main oven cleans itself (pyrolytic)', 'Both doors lift off for cleaning']),
     oven('90 cm wall oven', {'size': '90 cm'}, 'wideoven', '125 L', '895 × 595 × 570 mm', FUNCS, '125 L for big families and big trays.', ['Fits two full-size trays side by side', 'Two fans for even heat across the width', 'Cleans itself (pyrolytic)', 'Telescopic runners on three shelf levels'])]},
+  {'id': 'freestanding-ovens', 'sec': 'Cooking', 'title': 'Freestanding ovens', 'sum': '60 and 90 cm, induction top', 'tile': ['freestanding'], 'fw': 1,
+   'blurb': 'An oven and an induction cooktop in one. Slides into the gap where the old stove was.',
+   'dims': [dim('size', SIZE_Q, {'60 cm': '4 zones and a 72 L oven. The standard.', '90 cm': '5 zones and a 125 L oven.'}, True)], 'parts': [],
+   'variants': [V(f'{w} cm freestanding oven', {'size': f'{w} cm'}, 'freestanding', f'{z} induction zones on top, a {cap} oven underneath.',
+        [['Cooktop', f'{z} induction zones, one knob each'], ['Oven', cap], ['Functions', FUNCS], ['Size (W × D × H)', f'{w * 10} × 600 × 900 mm'], ['Controls', 'Knobs, an LED screen and sealed push buttons'], ['Drawer', 'Storage drawer underneath'], ['Connection', 'Hardwired by a licensed electrician']],
+        ['One knob for each cooking zone', 'Four oven functions on one knob, temperature on another', 'Oven door lifts off for cleaning', 'Cooktop, oven elements and fan all come out from the front or top'], 1) for w, z, cap in ((60, 4, '72 L'), (90, 5, '125 L'))]},
   {'id': 'induction-cooktops', 'sec': 'Cooking', 'title': 'Induction cooktops', 'sum': '30, 60 and 90 cm', 'tile': ['cooktop'], 'fw': 1,
    'blurb': 'Fast, safe and easy to clean. Every zone has its own knob.',
    'doesnt': ['Use touch sliders that fail with wet hands', 'Need Wi-Fi, an app or an account', 'Beep at you for no reason', 'Pair zones to one control board'],
@@ -326,11 +328,14 @@ KITCHEN = {'key': 'kitchen', 'title': 'Kitchen', 'long': 'Kitchen',
         [['Capacity', f'{L} L'], ['Mode', 'Freezer or fridge, one switch'], ['Size (W × D × H)', d], ['Baskets', '2 lift-out wire baskets'], ['Lid', 'Counterbalanced, lockable'], ['Energy rating (target)', '3.5 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
         ['One switch turns it from a freezer into a fridge', 'One dial for temperature', 'Drain plug at the front for easy defrosting', 'Lid lock and a power-on light you can see from across the shed'], 1)
         for L, d in ((140, '730 × 560 × 850 mm'), (200, '940 × 560 × 850 mm'), (320, '1120 × 700 × 850 mm'), (500, '1650 × 740 × 850 mm'))]},
-  {'id': 'kettles', 'sec': 'Benchtop', 'title': 'Kettle', 'sum': '1.7 L', 'tile': ['kettle'], 'fw': 0,
-   'blurb': 'Stainless steel inside. Boils water.',
-   'doesnt': ['Have a screen', 'Connect to anything', 'Use a sealed base you can’t open', 'Get thrown out over a $5 switch'],
-   'dims': [], 'parts': [['Switch', 'Easy · 10 min'], ['Heating element', 'Medium · 20 min'], ['Base and cord', 'Easy · 1 min'], ['Lid', 'Easy · 1 min'], ['Thermostat', 'Medium · 20 min']],
-   'variants': [V('1.7 L kettle', {}, 'kettle', 'Stainless steel inside. Boils water.', [['Capacity', '1.7 L'], ['Power', '2200 W'], ['Inside', 'Stainless steel, no plastic touching water'], ['Base', 'Cordless, 360 degrees']], ['One switch, turns off when it boils', 'Steel inside, so no plastic taste', 'Switch, element and base all replaceable', 'Wide lid you can get a hand in to clean'])]},
+  {'id': 'kettles', 'sec': 'Benchtop', 'title': 'Kettles', 'sum': 'Steel or glass · 1 L and 1.7 L', 'tile': ['kettle', 'kettle:glass'], 'fw': 1,
+   'blurb': 'A steel one, or a glass one with a light so you can watch it boil. Two sizes of each.',
+   'doesnt': ['Need an app to boil water', 'Have a screen', 'Use a sealed base you can’t open', 'Hide the element under plastic'],
+   'dims': [dim('type', 'Steel or glass?', {'Steel': 'Stainless steel, inside and out.', 'Glass': 'See the water boil. Level marks you can read, and a light.'}, True), dim('size', SIZE_Q, {'1 L': 'One or two cups at a time', '1.7 L': 'The family size'})], 'parts': [],
+   'variants': [V(f'{L} L {mat.lower()} kettle', {'type': mat, 'size': f'{L} L'}, 'kettle', ('Stainless steel. ' if mat == 'Steel' else 'Glass, with a light. ') + ('For one or two cups.' if L == 1 else 'The family size.'),
+        [['Capacity', f'{L} L'], ['Body', 'Stainless steel' if mat == 'Steel' else 'Glass with level marks and a light'], ['Power', '2200 W' if L == 1 else '2400 W'], ['Base', 'Cordless, turns either way'], ['Safety', 'Turns off at the boil, and if it’s empty'], ['Smart module', 'Fits under the base plate']],
+        ['One switch. It boils and turns itself off', 'Wide lid, so you can get a hand in to clean it', 'Switch and element are held in with screws'] + (['Light comes on while it’s heating', 'Level marks you can actually read'] if mat == 'Glass' else ['Steel inside and out, with nothing to stain']) + ['With the smart module, Home Assistant can boil it for you in the morning'], 1)
+        for mat in ('Steel', 'Glass') for L in (1, 1.7)]},
   {'id': 'toasters', 'sec': 'Benchtop', 'title': 'Toasters', 'sum': '2 and 4 slice', 'tile': ['toaster'], 'fw': 0,
    'blurb': 'A timer dial and a crumb tray.',
    'doesnt': ['Have a screen', 'Connect to anything', 'Have a bagel mode nobody uses', 'Get thrown out over a $5 switch'],
@@ -384,14 +389,18 @@ def splits():
 
 def fans():
     out = []
-    for cm, kind_name, h in ((30, 'desk fan', 'Tilts up and down'), (40, 'pedestal fan', 'Height adjusts from 1.0 to 1.3 m'), (50, 'pedestal fan', 'Height adjusts from 1.1 to 1.4 m')):
+    mount = {'type': 'pick', 'label': 'Mount', 'd': 0, 'opts': [['Pedestal pole', 'In the box.'], ['Wall mount', 'A steel wall plate and arm instead of the pole and base.']]}
+    for cm, nm_, line, stand in ((40, '40 cm pedestal and desk fan', 'One fan, two heights. The pole unscrews in the middle.', 'Pedestal at 1.2 m, or desk height with the top half of the pole'),
+                                 (60, '60 cm pedestal fan', 'The big one, for sheds, patios and large rooms.', 'Height adjusts from 1.3 to 1.6 m')):
         for t in (ESS, EXT):
             e = t == ESS
-            out.append(V(nm(f'{cm} cm {kind_name}', t), {'size': f'{cm} cm', 'range': t}, 'pedestalfan',
-                'Three speeds, swings side to side.' if e else 'The same fan, with a remote and a timer.',
-                [['Size', f'{cm} cm'], ['Speeds', '3, on push buttons'], ['Stand', h], ['Guard', 'Steel, unclips for cleaning'], ['Remote', 'No' if e else 'Yes, ordinary infrared, takes AAA batteries'], ['Timer', 'No' if e else '1, 2 or 4 hours']],
-                ['Three speeds and an oscillate switch', 'Steel guard unclips so you can wipe the blades', 'Heavy base that doesn’t tip', 'Motor, switch and cord are replaceable'] if e else
-                [SAME, 'A plain infrared remote with five buttons', 'Sleep timer for 1, 2 or 4 hours', 'Still works fully from the buttons on the fan'], 1))
+            v = V(nm(nm_, t), {'size': f'{cm} cm', 'range': t}, 'pedestalfan', line if e else 'The same fan, with a remote and a sleep timer.',
+                  [['Size', f'{cm} cm'], ['Speeds', '3, on sealed push buttons'], ['Stand', stand], ['Guard', 'Steel, unclips for cleaning'], ['Swing', 'Side to side, with a pull-up knob'],
+                   ['Remote', 'No' if e else 'Yes, ordinary infrared, takes AAA batteries'], ['Timer', 'No' if e else '1, 2 or 4 hours']],
+                  ['Three speeds and an off button you can feel in the dark', 'Steel guard unclips so you can wipe the blades', 'Heavy base that doesn’t tip', 'Motor, switch and cord are replaceable']
+                  + (['Unscrew the pole in the middle and it becomes a desk fan'] if cm == 40 else []) if e else [SAME, 'A plain infrared remote with five buttons', 'Sleep timer for 1, 2 or 4 hours', 'Still works fully from the buttons on the fan'], 1)
+            v['ad'] = v['ad'] + [mount]
+            out.append(v)
     return out
 
 
@@ -404,25 +413,25 @@ COOLING = {'key': 'cooling', 'title': 'Cooling', 'long': 'Cooling',
    'dims': [dim('size', 'How big is the room?', {'2.5 kW': 'Up to about 20 m². A bedroom or study.', '3.5 kW': 'Up to about 30 m². A big bedroom or small lounge.', '5.0 kW': 'Up to about 45 m². A lounge room.', '7.1 kW': 'Up to about 60 m². Open-plan living.', '8.0 kW': 'Up to about 70 m². Big open-plan living.'}), RANGE],
    'parts': [['Air filter set', 'Easy · 2 min'], ['Remote control', 'Easy · 1 min'], ['Louvre motor', 'Medium · 30 min'], ['Indoor control board', 'Medium · 40 min'], ['Outdoor fan motor', 'Licensed technician']],
    'variants': splits()},
-  {'id': 'ceiling-fans', 'sec': 'Fans', 'title': 'Ceiling fan', 'sum': '132 cm', 'tile': ['ceilingfan'], 'fw': 1,
-   'blurb': 'One ceiling fan, done properly.',
+  {'id': 'ceiling-fans', 'sec': 'Fans', 'title': 'Ceiling fans', 'sum': '122, 132 and 142 cm', 'tile': ['ceilingfan'], 'fw': 1,
+   'blurb': 'One ceiling fan, done properly, in the three sizes most rooms need.',
    'doesnt': ['Need an app or a hub', 'Use a remote you can’t replace', 'Have a sealed light you can’t change', 'Hum'],
-   'dims': [], 'parts': [['Blade set', 'Easy · 15 min'], ['Wall control', 'Licensed electrician'], ['Motor controller', 'Licensed electrician'], ['Light globe', 'Easy · 1 min'], ['Motor', 'Licensed electrician']],
-   'variants': [V('132 cm ceiling fan', {}, 'ceilingfan', 'Quiet motor, five speeds, wall control, and a light.', [['Size', '132 cm (52 inch)'], ['Motor', 'DC, 5 speeds'], ['Control', 'Wall panel with real buttons'], ['Blades', '3, painted steel'], ['Light', 'Takes a standard LED globe'], ['Install', 'By a licensed electrician']],
-      ['Five speeds, from barely moving to flat out', 'Summer and winter switch on the wall panel', 'Steel blades for coastal and covered outdoor areas', 'Light takes a standard globe, not a sealed panel'], 1)]},
-  {'id': 'pedestal-and-desk-fans', 'sec': 'Fans', 'title': 'Pedestal and desk fans', 'sum': '30, 40 and 50 cm', 'tile': ['pedestalfan'], 'fw': 1,
-   'blurb': 'The cheapest cooling there is. Every one comes with a plain remote and a timer.',
+   'dims': [dim('size', SIZE_Q, {'122 cm': '48 inch. Bedrooms and small rooms.', '132 cm': '52 inch. The standard size.', '142 cm': '56 inch. Big living areas.'})], 'parts': [],
+   'variants': [V(f'{cm} cm ceiling fan', {'size': f'{cm} cm'}, 'ceilingfan', 'Quiet motor, five speeds, wall control, and a light.', [['Size', f'{cm} cm ({inch} inch)'], ['Suits', room], ['Motor', 'DC, 5 speeds'], ['Control', 'Wall panel with sealed push buttons'], ['Blades', '3, painted steel'], ['Light', 'Takes a standard LED globe'], ['Install', 'By a licensed electrician']],
+      ['Five speeds, from barely moving to flat out', 'Summer and winter switch on the wall panel', 'Steel blades for coastal and covered outdoor areas', 'Light takes a standard globe, not a sealed panel'], 1) for cm, inch, room in ((122, 48, 'Rooms up to about 13 m²'), (132, 52, 'Rooms of about 13 to 20 m²'), (142, 56, 'Rooms over about 20 m²'))]},
+  {'id': 'pedestal-and-desk-fans', 'sec': 'Fans', 'title': 'Pedestal fans', 'sum': '40 cm pedestal and desk · 60 cm pedestal', 'tile': ['pedestalfan'], 'fw': 1,
+   'blurb': 'The cheapest cooling there is. The 40 cm one is a pedestal fan and a desk fan in one. The Extra adds a plain remote.',
    'doesnt': ['Need an app or a hub', 'Use a remote you can’t replace', 'Have a sealed motor you can’t service', 'Hum'],
-   'dims': [dim('size', SIZE_Q, {'30 cm': 'Desk fan', '40 cm': 'Pedestal fan. The usual size.', '50 cm': 'Pedestal fan for a big room or patio'}), RANGE],
-   'parts': [['Blade', 'Easy · 5 min'], ['Guard', 'Easy · 5 min'], ['Switch block', 'Easy · 15 min'], ['Capacitor', 'Medium · 20 min'], ['Motor', 'Medium · 40 min']],
-   'variants': fans()},
-  {'id': 'dehumidifiers', 'sec': 'Air', 'title': 'Dehumidifiers', 'sum': '20 and 35 L a day', 'tile': ['dehumidifier'], 'fw': 1,
-   'blurb': 'For the wet season, laundries and mouldy wardrobes.',
-   'dims': [dim('size', SIZE_Q, {'20 L': 'Rooms up to about 40 m²', '35 L': 'Up to about 70 m², or drying washing indoors'})],
-   'parts': [['Water tank', 'Easy · 1 min'], ['Air filter', 'Easy · 1 min'], ['Float switch', 'Easy · 15 min'], ['Fan motor', 'Medium · 30 min'], ['Control board', 'Medium · 30 min']],
+   'dims': [dim('size', SIZE_Q, {'40 cm': 'Pedestal and desk fan in one. The usual size.', '60 cm': 'Pedestal only. Big rooms, sheds and patios.'}), dim('range', 'Standard or Extra?', {'Standard': 'Buttons on the fan.', 'Extra': 'Adds a remote and a sleep timer.'})],
+   'parts': [], 'variants': fans()},
+  {'id': 'dehumidifiers', 'sec': 'Air', 'title': 'Dehumidifiers', 'sum': 'Mini, 12, 20 and 35 L a day', 'tile': ['dehumidifier'], 'fw': 1,
+   'blurb': 'For the wet season, laundries and mouldy wardrobes. From a small one for a cupboard up to one for the whole living area.',
+   'dims': [dim('size', SIZE_Q, {'1 L': 'Mini. Wardrobes, bathrooms and caravans.', '12 L': 'A bedroom or study', '20 L': 'Rooms up to about 40 m²', '35 L': 'Up to about 70 m², or drying washing indoors'})], 'parts': [],
    'variants': [
-    V('20 L dehumidifier', {'size': '20 L'}, 'dehumidifier', 'Pulls 20 L a day out of the air.', [['Removes', '20 L a day'], ['Tank', '4 L, or drain hose'], ['Room size', 'Up to about 40 m²'], ['Controls', 'Humidity dial']], ['One dial for how dry you want it', 'Turns off when the tank is full', 'Drain hose in the box for running non-stop', 'Washable filter'], 1),
-    V('35 L dehumidifier', {'size': '35 L'}, 'dehumidifier', '35 L a day, with a laundry-drying setting.', [['Removes', '35 L a day'], ['Tank', '6 L, or drain hose'], ['Room size', 'Up to about 70 m²'], ['Controls', 'Humidity dial and a laundry switch'], ['Moving it', 'Wheels and a carry handle']], ['One dial for how dry you want it', 'Laundry setting dries a rack of clothes indoors', 'Turns off when the tank is full, or drains through the hose', 'Washable filter'], 1)]},
+    V('1 L mini dehumidifier', {'size': '1 L'}, 'dehumidifier', 'Small and silent, for a wardrobe, bathroom or caravan.', [['Removes', 'About 1 L a day'], ['Tank', '1.5 L, lifts out'], ['Size (W × D × H)', '170 × 130 × 280 mm'], ['Controls', 'One push button'], ['Noise', 'Near silent, no compressor']], ['One button: on and off', 'Turns off when the tank is full', 'No compressor, so it makes almost no noise', 'Runs off a USB-C power supply']),
+   ] + [V(f'{L} L dehumidifier', {'size': f'{L} L'}, 'dehumidifier', line, [['Removes', f'{L} L a day'], ['Tank', tank + ', or drain hose'], ['Room size', room], ['Size (W × D × H)', dm], ['Controls', 'One dial and an LED screen']] + ([['Laundry setting', 'Yes, one push button']] if L == 35 else []),
+        ['One dial for how dry you want it', 'Screen shows the humidity in the room', 'Turns off when the tank is full', 'Drain hose in the box for running it non-stop'] + (['Laundry button runs it flat out to dry washing'] if L == 35 else []), 1)
+        for L, line, tank, room, dm in ((12, 'Pulls 12 L a day out of the air. For a bedroom or study.', '2.5 L', 'Up to about 25 m²', '300 × 220 × 480 mm'), (20, 'Pulls 20 L a day out of the air.', '4 L', 'Up to about 40 m²', '340 × 250 × 540 mm'), (35, '35 L a day, with a laundry-drying setting.', '6 L', 'Up to about 70 m²', '400 × 290 × 640 mm'))]},
  ]}
 
 # ============================== TECH ==============================
@@ -458,6 +467,12 @@ def pc(tier, who, cpu, intel, ram, ssd, ram_opts, ssd_opts, si, does):
     return v
 
 
+def VR(*a, **k):
+    v = V(*a, **k)
+    v['ad'] = v['ad'] + [{'type': 'pick', 'label': 'Remote', 'd': 0, 'opts': [['Simple remote', 'Small. Home, back, a ring and volume. For people who only stream.'], ['Full remote', 'Full size, with numbers and channel buttons for live TV.']]}]
+    return v
+
+
 TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
  'blurb': 'TVs that are just screens, a TV box you can swap when it gets old, monitors, mini PCs that ship with Linux, and sound you can add to.',
  'doesnt': ['Show ads or sponsored rows', 'Watch what you watch', 'Need an account to turn on', 'Slow down so you’ll buy a new one'],
@@ -483,9 +498,9 @@ TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
    'dims': [RANGE],
    'parts': [['Remote control', 'Easy · 1 min'], ['Power supply', 'Easy · 1 min'], ['Storage card', 'Easy · 5 min'], ['Mounting clip', 'Easy · 1 min'], ['Main board', 'Medium · 20 min']],
    'variants': [
-    V('TV box', {'range': ESS}, 'tvbox', '4K streaming with a clean home screen.', [['Video', '4K, HDR10'], ['Memory', '4 GB'], ['Storage', '32 GB, plus microSD'], ['Ports', '1 × HDMI, 1 × DisplayPort, 1 × USB-C (power, video and audio), 2 × USB-A, Ethernet'], ['Antenna in', 'Yes, for free-to-air TV'], ['Software', 'Android TV with the Plentech home screen'], ['Wireless', 'Wi-Fi 6 and Bluetooth']],
+    VR('TV box', {'range': ESS}, 'tvbox', '4K streaming with a clean home screen.', [['Video', '4K, HDR10'], ['Memory', '4 GB'], ['Storage', '32 GB, plus microSD'], ['Ports', '1 × HDMI, 1 × DisplayPort, 1 × USB-C (power, video and audio), 2 × USB-A, Ethernet'], ['Antenna in', 'Yes, for free-to-air TV'], ['Software', 'Android TV with the Plentech home screen'], ['Wireless', 'Wi-Fi 6 and Bluetooth']],
       ['Home screen with your apps and inputs, and nothing else', 'Free-to-air TV through the antenna port', 'Clips to the back of the TV and runs off its USB-C port', 'Works with any TV or monitor, not just ours']),
-    V('TV box Extra', {'range': EXT}, 'tvbox', 'Faster, with Dolby Vision and Dolby Atmos.', [['Video', '4K, HDR10 and Dolby Vision'], ['Audio', 'Dolby Atmos pass-through'], ['Memory', '8 GB'], ['Storage', '128 GB, plus microSD'], ['Ports', '1 × HDMI, 1 × DisplayPort, 1 × USB-C (power, video and audio), 2 × USB-A, Ethernet'], ['Antenna in', 'Yes, twin tuner'], ['Software', 'Android TV with the Plentech home screen'], ['Wireless', 'Wi-Fi 6E and Bluetooth']],
+    VR('TV box Extra', {'range': EXT}, 'tvbox', 'Faster, with Dolby Vision and Dolby Atmos.', [['Video', '4K, HDR10 and Dolby Vision'], ['Audio', 'Dolby Atmos pass-through'], ['Memory', '8 GB'], ['Storage', '128 GB, plus microSD'], ['Ports', '1 × HDMI, 1 × DisplayPort, 1 × USB-C (power, video and audio), 2 × USB-A, Ethernet'], ['Antenna in', 'Yes, twin tuner'], ['Software', 'Android TV with the Plentech home screen'], ['Wireless', 'Wi-Fi 6E and Bluetooth']],
       [SAME, 'Twin tuner: watch one channel, record another to USB', 'Dolby Vision and Dolby Atmos', 'Quicker to open apps and switch between them'])]},
   {'id': 'mini-pcs', 'sec': 'Computers', 'title': 'Mini PCs', 'sum': 'Three models, with Linux', 'tile': ['minipc'], 'fw': 0,
    'blurb': 'Small desktop computers that ship with Linux. Pick a model, then choose Intel or Ryzen, the operating system, memory and storage. Everything inside is a standard part.',
@@ -509,10 +524,10 @@ TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
 
 # ---------------------------------------------------------------- one range
 # Only these product types keep an Extra, and it only ever adds luxuries.
-KEEP_EXTRA = {'washing-machines', 'heat-pump-dryers', 'wall-ovens', 'sound', 'mini-pcs'}
+KEEP_EXTRA = {'washing-machines', 'heat-pump-dryers', 'wall-ovens', 'sound', 'mini-pcs', 'pedestal-and-desk-fans'}
 WORDS = [('Quieter', 'Quiet'), ('brighter LED', 'bright LED'), ('Stronger motor', 'Strong motor'), ('quieter', 'quiet'),
-         ('Larger clip-out pack, fits the Essential too', 'Clip-out pack, sold separately too'), ('8 on one dial', '4 on one dial'),
-         ('Six programs on one dial, including a 30 minute quick wash', 'Four programs on one dial: Everyday, Heavy, Quick and Rinse'),
+         ('Larger clip-out pack, fits the Essential too', 'Clip-out pack, sold separately too'), ('8 on one dial', '5, on push buttons inside the door'),
+         ('Six programs on one dial, including a 30 minute quick wash', 'Five programs: Everyday, Heavy, Glassware, Quick and Rinse. Each sets its own temperature'),
          ('Three speeds and a light switch', 'Four speeds and a light switch'), ('The same fan, with a remote and a timer.', 'Three speeds, a plain remote and a timer.'),
          ('A bigger battery, a stronger motor and a second floor head.', 'Cordless, up to 70 minutes, with a battery that clips out.'),
          ('Faster, with Dolby Vision and Dolby Atmos.', '4K streaming with a clean home screen. No ads.'), ('Quiet, brighter and cheaper to run.', 'Quiet inverter compressor, two dials, no dispenser.'),
@@ -552,5 +567,20 @@ for _c in (LAUNDRY, KITCHEN, COOLING, TECH):
     for _f in _c['families']:
         if _f['id'] not in KEEP_EXTRA:
             one_range(_f)
+
+for _f in KITCHEN['families']:
+    if _f['id'] == 'induction-cooktops':
+        _v = [v for v in _f['variants'] if v['a']['size'] == '90 cm'][0]
+        _long = dict(_v, n='90 cm induction cooktop with long zone' + Y, a={'size': '90 cm', 'layout': 'Long zone in the middle'},
+                     l='4 round zones and a long zone in the middle for a griddle or fish pan.', d=['A long zone in the middle that fits a griddle or two small pans'] + _v['d'])
+        _v['a'] = {'size': '90 cm', 'layout': 'Five round zones'}
+        _f['variants'].append(_long)
+        _f['dims'].append(dim('layout', 'Which layout?', {'Five round zones': 'Four zones and a big round one in the middle.', 'Long zone in the middle': 'Four zones and a long one in the middle for a griddle.'}))
+        _f['sum'] = '30, 60 and 90 cm · two 90 cm layouts'
+
+    if _f['id'] == 'dishwashers':
+        for _v in _f['variants']:
+            _v['d'][1:1] = ['Buttons sit on the top edge of the door. The screen on the front shows the time left', 'Delay start, so it can run on solar or off-peak']
+            _v['s'].insert(3, ['Delay start', 'Up to 24 hours'])
 
 CATS = [LAUNDRY, KITCHEN, COOLING, TECH]

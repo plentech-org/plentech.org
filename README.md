@@ -15,7 +15,7 @@ Plentech is a concept. Nothing on the site is for sale.
 | Home, About, Repair, Support, Open designs wording | `src/pages/` |
 | Software, fair price, promise wording and the page frame | `src/build.py` |
 | The "Learn more" story and settings tables | `src/story.py` |
-| The 3D product drawings | `src/static/models.js` |
+| The 3D product drawings | `src/static/models.js` and `models2.js` |
 | Look, the step-by-step picker, the saved list | `src/static/` |
 
 Then rebuild (needs Python 3 and Node):

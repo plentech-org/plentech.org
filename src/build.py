@@ -161,7 +161,7 @@ def family_page(cat, f):
 <div id="summary" class="summary" hidden></div>
 <noscript><div style="padding: 40px 0"><h2>{'All ' + str(n) + ' models' if n > 1 else 'The model'}</h2><ul>{lst}</ul><p>The step-by-step picker needs JavaScript. Everything it shows is in the list above.</p></div></noscript>
 </div>'''
-    page(path, f"{f['title']} | Plentech", f['blurb'], body, cat['key'], ('view3d.js', 'models.js', 'picker.js'), {'fam': data})
+    page(path, f"{f['title']} | Plentech", f['blurb'], body, cat['key'], ('view3d.js', 'models.js', 'models2.js', 'picker.js'), {'fam': data})
 
 
 def cat_page(cat):
@@ -178,7 +178,7 @@ def cat_page(cat):
                 continue
             n = len(f['variants'])
             nt = len(f['tile'])
-            pics = ''.join(draw(k, 0, box=((200 if nt == 1 else 110 if nt == 2 else 76), 150)) for k in f['tile'])
+            pics = ''.join(draw(k.split(':')[0], 0, {'name': k.split(':')[-1]}, box=((200 if nt == 1 else 110 if nt == 2 else 76), 150)) for k in f['tile'])
             body += f'''<a class="tile" href="@/{cat['key']}/{f['id']}/"><div class="pic">{pics}</div><div class="txt"><span class="name">{esc(f['title'])}</span><span class="sum">{esc(f['sum'])}</span><span class="go">{'CHOOSE FROM ' + str(n) if n > 1 else 'SEE IT'} →</span></div></a>'''
         body += '</div>'
     body += '</div>'
@@ -355,7 +355,7 @@ def promise_page():
 def saved_page():
     body = hero('Kept in this browser only', 'Saved for later', 'Your list lives on this device and nowhere else. We don’t see it, and there’s no account. Clearing your browser data clears the list.', [('@/', 'Home'), ('', 'Saved for later')])
     body += f'<div class="wrap" style="padding-top: 48px; padding-bottom: 96px"><div id="saved" data-email="{EMAIL}"></div><noscript><p>The saved list needs JavaScript, because it is stored in your browser.</p></noscript></div>'
-    page('saved/', 'Saved for later | Plentech', 'Products you saved, kept only in your browser.', body, 'saved', ('view3d.js', 'models.js', 'saved.js'))
+    page('saved/', 'Saved for later | Plentech', 'Products you saved, kept only in your browser.', body, 'saved', ('view3d.js', 'models.js', 'models2.js', 'saved.js'))
 
 
 def main():
