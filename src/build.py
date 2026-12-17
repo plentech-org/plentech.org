@@ -3,18 +3,19 @@
 
 Products live in catalog.py. Page wording lives in pages/ and in this file.
 """
-import json, re, shutil, html
+import json, re, shutil, html, subprocess
 from pathlib import Path
 import catalog as C
+from story import STORY
 
 SRC = Path(__file__).parent
 OUT = SRC.parent / 'public'
 EMAIL = 'support@plentech.org'
-DRAW = json.loads((SRC / 'drawings.json').read_text())
+JOBS, PAGES = [], {}
 esc = html.escape
 H2 = 'margin: 0; font-size: 52px; font-weight: 900; letter-spacing: -1.4px; line-height: 1.05'
 
-NAV = [('laundry', 'Laundry'), ('kitchen', 'Kitchen'), ('cooling', 'Cooling'), ('tech', 'Tech'), ('software', 'Software'),
+NAV = [('laundry', 'Laundry'), ('kitchen', 'Kitchen'), ('cooling', 'Cooling'), ('tech', 'Tech'), ('smart-module', 'Smart module'), ('software', 'Software'),
        ('repair', 'Repair and parts'), ('promise', 'Our promise'), ('about', 'About us')]
 SEAL = '<svg width="{w}" height="{w}" viewBox="0 0 200 200" role="img" aria-label="Plentech seal" style="flex: none"><circle cx="100" cy="100" r="96" fill="none" stroke="{fg}" stroke-width="6"></circle><circle cx="100" cy="100" r="60" fill="none" stroke="{fg}" stroke-width="2.5"></circle><circle cx="100" cy="100" r="44" fill="{ac}"></circle><g transform="rotate(20 100 100)"><line x1="79" y1="100" x2="121" y2="100" stroke="{x}" stroke-width="10" stroke-linecap="round"></line><line x1="100" y1="79" x2="100" y2="121" stroke="{x}" stroke-width="10" stroke-linecap="round"></line></g><path id="{i}T" d="M 30 100 A 70 70 0 0 1 170 100" fill="none"></path><path id="{i}B" d="M 13 100 A 87 87 0 0 0 187 100" fill="none"></path><text font-size="22" font-weight="900" letter-spacing="6" fill="{fg}" text-anchor="middle" font-family="Inter Tight, sans-serif"><textPath href="#{i}T" startOffset="50%">PLENTECH</textPath></text><text font-size="13.5" font-weight="700" letter-spacing="4" fill="{fg}" text-anchor="middle" font-family="Inter Tight, sans-serif"><textPath href="#{i}B" startOffset="50%">BUY IT. OWN IT.</textPath></text><rect x="17" y="96" width="8" height="8" fill="{ac}"></rect><rect x="175" y="96" width="8" height="8" fill="{ac}"></rect></svg>'
 MARK = '<svg width="42" height="42" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#111111" stroke-width="12"></circle><circle cx="100" cy="100" r="62" fill="#2440F0"></circle><g transform="rotate(20 100 100)"><line x1="70" y1="100" x2="130" y2="100" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"></line><line x1="100" y1="70" x2="100" y2="130" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"></line></g></svg>'
@@ -24,8 +25,30 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 
 
-def draw(kind, px):
-    return f'<svg class="draw" style="width:{px}px" viewBox="0 0 120 140" fill="none" stroke="#111111" stroke-width="{3 if px < 120 else 2.5}" stroke-linejoin="round" aria-hidden="true">{DRAW[kind]}</svg>'
+def draw(kind, px, p=None, view='hero', box=None, opts=None):
+    """A still drawing. Returns a marker; the real SVG is made by Node at the end of the build."""
+    o = {'px': px}
+    if box:
+        o = {'style': f'width:{box[0]}px;height:{box[1]}px', 'par': 'xMidYMax meet'}
+    o.update(opts or {})
+    JOBS.append({'id': f'[[P3:{len(JOBS)}]]', 'kind': kind, 'p': p or {}, 'view': view, 'opts': o})
+    return JOBS[-1]['id']
+
+
+def params(v):
+    """What the model needs to know about a product: its size and a few flags."""
+    p = {'name': v['n']}
+    for k, val in v['s']:
+        m = re.match(r'Size \((.) × (.) × (.)\)', k)
+        if m:
+            nums = [int(x) for x in re.findall(r'\d+', val)[:3]]
+            p.update({m.group(i + 1).lower(): nums[i] for i in range(3)})
+    m = re.search(r'[\d.]+', v['a'].get('size', '') or v['n'])
+    if m:
+        p['n'] = float(m.group(0))
+    if v['a'].get('range') == 'Extra':
+        p['extra'] = 1
+    return p
 
 
 def links(text, root):
@@ -55,7 +78,7 @@ def page(path, title, desc, body, current='', scripts=(), data=None):
 <div style="display: flex; flex-direction: column; gap: 6px"><span style="display: flex; align-items: baseline; gap: 3px"><span style="font-size: 34px; font-weight: 900; letter-spacing: -0.8px; line-height: 1">Plentech</span><span style="width: 8px; height: 8px; background: #6E8BFF"></span></span><span style="color: #CFCFCF">Simple. Strong. Reliable. Repairable. A concept for appliances designed and made in Australia.</span></div></div>
 <div style="display: flex; flex-wrap: wrap; gap: 56px">
 {col('PRODUCTS', [('@/laundry/', 'Laundry'), ('@/kitchen/', 'Kitchen'), ('@/cooling/', 'Cooling'), ('@/tech/', 'Tech'), ('@/products/', 'All products'), ('@/saved/', 'Saved for later')])}
-{col('OWNERS', [('@/repair/', 'Manuals and repair guides'), ('@/repair/', 'Spare parts'), ('@/software/', 'Software'), ('@/software/#smart-module', 'Smart module'), ('@/support/', 'Warranty and contact')])}
+{col('OWNERS', [('@/repair/', 'Manuals and repair guides'), ('@/repair/', 'Spare parts'), ('@/software/', 'Software'), ('@/smart-module/', 'Smart module'), ('@/support/', 'Warranty and contact')])}
 {col('COMPANY', [('@/about/', 'About us'), ('@/promise/', 'Our promise'), ('@/fair-price/', 'Why we never have sales'), ('@/open-designs/', 'Open designs and source'), ('https://plentysoftware.org', 'Plenty Software ↗')])}
 </div></div>
 <div class="mono" style="max-width: 1280px; margin: 0 auto; padding: 20px 32px 32px; border-top: 1px solid #333333; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: #A8A8A8"><span>© 2026 Plentech · A concept, not yet a company</span><span>No tracking cookies on this site. No ads. No newsletter pop-ups.</span></div>
@@ -85,12 +108,19 @@ def page(path, title, desc, body, current='', scripts=(), data=None):
     f = OUT / path / ('index.html' if not path.endswith('.html') else '')
     if path.endswith('.html'):
         f = OUT / path
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(doc)
+    PAGES[f] = doc
 
 
 def frag(name):
-    return (SRC / 'pages' / name).read_text()
+    """A page fragment, with any old flat drawings swapped for the new ones."""
+    t = (SRC / 'pages' / name).read_text()
+
+    def swap(m):
+        w, h, kind = int(m.group(1)), int(m.group(2)), m.group(3)
+        if kind == 'module' and w >= 200:
+            return draw('module', 0, opts={'style': 'width:min(420px,90%)', 'yaw': -38, 'pitch': 40})
+        return draw(kind, 0, box=(w, h))
+    return re.sub(r'<svg style="width: (\d+)px; height: (\d+)px; flex: none"[^>]*aria-label="([a-z0-9]+) drawing">.*?</svg>', swap, t, flags=re.S)
 
 
 def hero(eyebrow, h1, p, crumbs=None):
@@ -106,6 +136,7 @@ def fam_variants(f):
     for v in f['variants']:
         d = dict(v)
         d['id'] = slug(v['n'])
+        d['p'] = params(v)
         out.append(d)
     return out
 
@@ -118,11 +149,10 @@ def family_page(cat, f):
         if v.get('tip'):
             v['tip'] = links(v['tip'], root)
     used = sorted({a for v in vs for a in v['ad'] if isinstance(a, str)})
-    kinds = sorted({v['k'] for v in vs})
     has_range = any(d['k'] == 'range' for d in f['dims']) and len({v['a'].get('range') for v in vs}) > 1
     data = {'path': path, 'email': EMAIL, 'opens': 'One cross-head screwdriver', 'fw': f.get('fw', 0), 'tiers': has_range,
-            'dims': f['dims'], 'variants': vs, 'addons': {a: C.ADDONS[a] for a in used}, 'draw': {k: DRAW[k] for k in kinds},
-            'doesnt': f.get('doesnt') or cat['doesnt'], 'parts': f['parts']}
+            'dims': f['dims'], 'variants': vs, 'addons': {a: C.ADDONS[a] for a in used},
+            'doesnt': f.get('doesnt') or cat['doesnt'], 'story': STORY.get(f['id'], {})}
     n = len(vs)
     lst = ''.join(f'<li><strong>{esc(v["n"])}</strong>: {esc(v["l"])}</li>' for v in vs)
     body = hero(cat['title'], esc(f['title']), esc(f['blurb']), [('@/', 'Home'), (f"@/{cat['key']}/", cat['title']), ('', f['title'])])
@@ -131,8 +161,7 @@ def family_page(cat, f):
 <div id="summary" class="summary" hidden></div>
 <noscript><div style="padding: 40px 0"><h2>{'All ' + str(n) + ' models' if n > 1 else 'The model'}</h2><ul>{lst}</ul><p>The step-by-step picker needs JavaScript. Everything it shows is in the list above.</p></div></noscript>
 </div>'''
-    one = n == 1
-    page(path, f"{f['title']} | Plentech", f['blurb'], body, cat['key'], ('picker.js',), {'fam': data})
+    page(path, f"{f['title']} | Plentech", f['blurb'], body, cat['key'], ('view3d.js', 'models.js', 'picker.js'), {'fam': data})
 
 
 def cat_page(cat):
@@ -148,7 +177,8 @@ def cat_page(cat):
             if f['sec'] != s:
                 continue
             n = len(f['variants'])
-            pics = ''.join(draw(k, 96 if len(f['tile']) > 1 else 110) for k in f['tile'])
+            nt = len(f['tile'])
+            pics = ''.join(draw(k, 0, box=((200 if nt == 1 else 110 if nt == 2 else 76), 150)) for k in f['tile'])
             body += f'''<a class="tile" href="@/{cat['key']}/{f['id']}/"><div class="pic">{pics}</div><div class="txt"><span class="name">{esc(f['title'])}</span><span class="sum">{esc(f['sum'])}</span><span class="go">{'CHOOSE FROM ' + str(n) if n > 1 else 'SEE IT'} →</span></div></a>'''
         body += '</div>'
     body += '</div>'
@@ -197,6 +227,23 @@ def table(rows, a='', b=''):
         f'<div style="padding: 16px 24px; display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #D4D4D0"><span>{k}</span><strong style="text-align: right">{v}</strong></div>' for k, v in rows) + '</div>'
 
 
+def module_steps():
+    mod = lambda yaw, pitch: draw('module', 0, opts={'style': 'width:100%;max-width:300px', 'yaw': yaw, 'pitch': pitch})
+    shot = lambda svg, cap: f'<figure class="shot" style="flex: 1 1 240px"><div>{svg}</div><figcaption>{cap}</figcaption></figure>'
+    wash = {'name': '8 kg front-load washing machine', 'w': 600, 'h': 850, 'd': 600}
+    return f'''<section class="band-dark"><div style="max-width: 1280px; margin: 0 auto; padding: 80px 32px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 820px"><div class="eyebrow" style="color: #6E8BFF">Fitting it</div><h2 style="{H2}">Four steps. One screwdriver.</h2><p style="margin: 0; font-size: 19px; color: #CFCFCF">Every appliance that takes the module has the same small cover on the back, and the same tray behind it.</p></div>
+{cards([('Undo the cover', 'Find the small steel cover on the back of the appliance. Undo its two screws.'),
+        ('Slide the tray out', 'The tray slides straight out towards you. It’s empty when the appliance is new.'),
+        ('Screw the board on', 'Sit the board on the four posts and do up the four screws. It only fits one way round.'),
+        ('Slide it back in', 'Push the tray home, do up the cover, and join the board to your Wi-Fi. Home Assistant finds it by itself.')], dark=True)}
+</div></section>
+<section><div style="max-width: 1280px; margin: 0 auto; padding: 80px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 820px"><div class="eyebrow">What it looks like</div><h2 style="{H2}">A small board on a steel tray.</h2><p style="margin: 0; font-size: 19px; color: #333333">It’s an ordinary ESP32 board with a plug along one edge, held to the tray by four screws. Nothing is sealed, potted or glued.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">{shot(mod(0, 90), 'From above')}{shot(mod(90, 8), 'From the side')}{shot(draw('washer', 0, wash, 'back', opts={'style': 'height:100%;width:auto'}), 'Where the cover is, on a washing machine')}</div>
+</div></section>'''
+
+
 def software_page():
     body = hero('The software inside', 'Open source, all the way down.',
                 'Every Plentech appliance runs software anyone can read, check and change. It works with nothing connected. Add the smart module and it talks to Home Assistant on your own network, and nowhere else.',
@@ -216,13 +263,15 @@ def software_page():
         'You never need a smart home to look after a Plentech appliance. Every fault shows as a plain code on the front, and every code is explained on a sticker inside the door and in the manual.',
         'For a closer look, plug a laptop into the service port. You can read the fault history, watch each sensor, test each part one at a time, and load new software.'],
         table([('Read fault codes', 'On the appliance'), ('What each code means', 'Sticker and manual'), ('Fault history and sensors', 'Service port + laptop'), ('Test one part at a time', 'Service port + laptop'), ('Load new software', 'Service port + laptop'), ('Special dealer tool', 'Doesn’t exist')], 'What you want to do', 'What you need'), pad='80px 32px 40px') + '</section>'
-    body += frag('module.html')
+    body += f'''<section class="band-plate"><div class="wrap" style="padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 320px; display: flex; justify-content: center">{draw('module', 0, opts={'style': 'width:min(380px,90%)', 'yaw': -38, 'pitch': 40})}</div>
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 16px"><div class="eyebrow">Smart module, 2026</div><h2 style="{H2}">Smart, if you want it.</h2><p style="margin: 0; font-size: 19px; color: #333333">A small ESP32 board on a slide-out tray. Screw it in and the appliance shows up in Home Assistant, on your own network. Leave it out and there is no Wi-Fi inside at all.</p><a class="btn dark" style="align-self: flex-start" href="@/smart-module/">See the smart module</a></div>
+</div></section>'''
     body += f'''<section class="band-plate"><div class="wrap" style="padding-top: 64px; padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between">
 <div style="flex: 1 1 520px"><h2 style="{H2}">Where the code will live.</h2><p style="margin: 14px 0 0; font-size: 19px; color: #333333">Firmware for every product, the smart module, and the drawings that open up after ten years.</p></div>
 <a class="btn dark" href="@/open-designs/">Open designs and source</a></div></section>'''
     page('software/', 'Software | Plentech', 'Every Plentech appliance runs open-source software, with a native Home Assistant link if you add the smart module.', body, 'software')
-    page('smart-module/', 'Smart module | Plentech', 'The smart module has moved to the Software page.',
-         '<div class="wrap" style="padding: 96px 32px"><h1>The smart module has moved.</h1><p><a href="@/software/#smart-module">It’s now on the Software page →</a></p></div><script>location.replace("../software/index.html#smart-module")</script>', 'software')
+
 
 
 def fair_price_page():
@@ -306,7 +355,7 @@ def promise_page():
 def saved_page():
     body = hero('Kept in this browser only', 'Saved for later', 'Your list lives on this device and nowhere else. We don’t see it, and there’s no account. Clearing your browser data clears the list.', [('@/', 'Home'), ('', 'Saved for later')])
     body += f'<div class="wrap" style="padding-top: 48px; padding-bottom: 96px"><div id="saved" data-email="{EMAIL}"></div><noscript><p>The saved list needs JavaScript, because it is stored in your browser.</p></noscript></div>'
-    page('saved/', 'Saved for later | Plentech', 'Products you saved, kept only in your browser.', body, 'saved', ('saved.js',), {'draw': DRAW})
+    page('saved/', 'Saved for later | Plentech', 'Products you saved, kept only in your browser.', body, 'saved', ('view3d.js', 'models.js', 'saved.js'))
 
 
 def main():
@@ -325,8 +374,9 @@ def main():
         ('about.html', 'about/', 'About us | Plentech', 'Why Plentech exists and how we plan to work.'),
         ('repair.html', 'repair/', 'Repair and parts | Plentech', 'Manuals, repair guides and spare parts for every Plentech product.'),
         ('open-designs.html', 'open-designs/', 'Open designs and source | Plentech', 'Firmware source and the designs that open up after ten years.'),
-        ('support.html', 'support/', 'Support | Plentech', 'Warranty, contact and common questions.')]:
-        page(path, title, desc, frag(name), path.strip('/'))
+        ('support.html', 'support/', 'Support | Plentech', 'Warranty, contact and common questions.'),
+        ('module.html', 'smart-module/', 'Smart module | Plentech', 'An ESP32 board on a slide-out tray that links an appliance to Home Assistant on your own network.')]:
+        page(path, title, desc, frag(name).replace('{{STEPS}}', module_steps()), path.strip('/'))
     for cat in C.CATS:
         cat_page(cat)
         for f in cat['families']:
@@ -338,7 +388,12 @@ def main():
     saved_page()
     page('404.html', 'Page not found | Plentech', 'That page does not exist.',
          '<div class="wrap" style="padding: 120px 32px"><div class="eyebrow">404</div><h1 style="font-size: 76px; font-weight: 900; letter-spacing: -2.2px; line-height: 1; margin: 16px 0">Nothing here.</h1><p style="font-size: 20px">That page doesn’t exist, or it moved when the range changed.</p><p><a class="btn dark" href="/products/">See all products</a> <a class="btn" href="/">Home</a></p></div>')
-    print('built', sum(1 for _ in OUT.rglob('*.html')), 'pages,', total, 'products')
+    res = json.loads(subprocess.run(['node', str(SRC / 'render.js')], input=json.dumps(JOBS), capture_output=True, text=True, check=True).stdout)
+    pat = re.compile(r'\[\[P3:\d+\]\]')
+    for f, doc in PAGES.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(pat.sub(lambda m: res[m.group(0)], doc))
+    print('built', len(PAGES), 'pages,', total, 'products,', len(JOBS), 'drawings')
 
 
 if __name__ == '__main__':

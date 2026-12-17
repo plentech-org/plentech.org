@@ -2,13 +2,14 @@
 
 A family is one tile on a category page (for example "Washing machines").
 Each family has dims (the questions asked, in order) and variants (the products).
-A variant's name is what it is plus the year. "Essential" and "Extra" only exist
-where a product really has two versions; a product with one version has no label.
+A variant's name is what it is plus the year. There is one range: every product has
+everything. A few product types (see KEEP_EXTRA) also come as an Extra, which only
+ever adds luxuries, never programs or settings.
 """
 Y = ', 2026'
 STD = [['Spare parts', '10 years after last sale'], ['Made in', 'Australia (planned)']]
-SAME = 'Everything the Essential model does'
-ESS, EXT = 'Essential', 'Extra'
+SAME = 'Everything the standard one does'
+ESS, EXT = 'Standard', 'Extra'
 
 
 def V(name, a, kind, line, specs, does, mod=0, ad=(), tip=None):
@@ -27,7 +28,7 @@ def dim(k, q, notes=None, pic=False):
     return {'k': k, 'q': q, 'notes': notes or {}, 'pic': pic}
 
 
-RANGE = dim('range', 'Essential or Extra?')
+RANGE = dim('range', 'Standard or Extra?', {'Standard': 'Everything it needs. The one most people want.'})
 
 # Add-ons offered at the end of the picker.
 ADDONS = {
@@ -53,31 +54,29 @@ SUITS = {5: '1 to 2 people', 7: '1 to 3 people', 8: '3 to 4 people', 10: '5 or m
 
 
 def washers():
+    """Every washing machine has the same five programs. Extra only adds luxuries."""
     out = []
     fd = {7: '600 × 550 × 850 mm', 8: '600 × 600 × 850 mm', 10: '600 × 640 × 850 mm'}
     td = {7: '560 × 580 × 950 mm', 8: '600 × 620 × 980 mm', 10: '640 × 670 × 1000 mm'}
+    base = ['Five programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Weighs the load and uses only the water it needs',
+            'Direct-drive motor with no belt to wear out', 'Delay start, set with one button', 'Plain fault codes, explained on a sticker inside the door',
+            'Hot and cold water inlets, so solar hot water gets used']
     for kg in (7, 8, 10):
         for t in (ESS, EXT):
             e = t == ESS
-            rpm = 1200 if (kg == 7 and e) else 1400
             out.append(V(nm(f'{kg} kg front-load washing machine', t), {'type': 'Front load', 'size': f'{kg} kg', 'range': t}, 'washer',
-                f'{kg} kg drum, {rpm} rpm, one dial.' if e else f'{kg} kg drum with load sensing and a quieter motor.',
-                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Spin speed', f'{rpm} rpm, adjustable'], ['Size (W × D × H)', fd[kg]],
-                 ['Programs', '9 on one dial' if e else '12 on one dial'], ['Motor', 'Brushless, belt drive' if e else 'Brushless, direct drive'],
-                 ['Energy rating (target)', ('4 stars' if kg == 7 else '4.5 stars') if e else '5 stars'], ['Water rating (target)', '4.5 stars' if e else '5 stars'],
-                 ['Power', '230 V / 50 Hz / 10 A plug'], ['Cabinet', 'Powder-coated steel, screwed not glued']],
-                ['Nine programs on one dial, including quick 30 and wool', 'Delay start up to 24 hours, set with a button', 'Plain error codes, explained on a sticker inside the door', 'Hot and cold water inlets, so solar hot water gets used'] if e else
-                [SAME, 'Weighs the load and uses only the water it needs', 'Quieter direct-drive motor with no belt to wear out', 'Drum light and a soft-close door'], 1))
+                f'{kg} kg drum, five programs, one dial.' if e else 'The same machine, with a drum light and automatic dosing.',
+                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '5 on one dial'], ['Spin speed', 'Up to 1400 rpm, set by the program'], ['Size (W × D × H)', fd[kg]],
+                 ['Motor', 'Brushless, direct drive'], ['Load sensing', 'Yes'], ['Drum light', 'No' if e else 'Yes'], ['Automatic dosing', 'No' if e else 'Yes, liquid and softener, with pre-wash'],
+                 ['Energy rating (target)', '5 stars'], ['Water rating (target)', '5 stars'], ['Power', '230 V / 50 Hz / 10 A plug'], ['Cabinet', 'Powder-coated steel, screwed not glued']],
+                base if e else [SAME, 'Drum light, so you can find the last sock', 'Automatic dosing: fill the tanks with liquid and softener about once a month',
+                                'Pre-wash button, with its own dose, for the really dirty loads'], 1))
     for kg in (7, 8, 10):
-        for t in (ESS, EXT):
-            e = t == ESS
-            out.append(V(nm(f'{kg} kg top-load washing machine', t), {'type': 'Top load', 'size': f'{kg} kg', 'range': t}, 'toploader',
-                f'{kg} kg steel tub. Fast cycles, simple controls.' if e else f'{kg} kg steel tub with load sensing and a quieter motor.',
-                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Spin speed', '900 rpm' if e else '1000 rpm'], ['Size (W × D × H)', td[kg]],
-                 ['Programs', '7 on one dial' if e else '9 on one dial'], ['Motor', 'Brushless, belt drive' if e else 'Brushless, direct drive'],
-                 ['Energy rating (target)', '3.5 stars' if e else '4 stars'], ['Water rating (target)', '3.5 stars' if e else '4 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
-                ['Seven programs on one dial, including a 20 minute quick wash', 'Lid you can open mid-cycle to add the sock you dropped', 'Hot and cold water inlets', 'Steel tub and a belt you can change yourself'] if e else
-                [SAME, 'Weighs the load and uses only the water it needs', 'Quieter direct-drive motor with no belt to wear out', 'Soft-close glass lid'], 1))
+        out.append(V(f'{kg} kg top-load washing machine', {'type': 'Top load', 'size': f'{kg} kg'}, 'toploader', f'{kg} kg steel tub, five programs, one dial.',
+            [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Programs', '5 on one dial'], ['Spin speed', 'Up to 1000 rpm, set by the program'], ['Size (W × D × H)', td[kg]],
+             ['Motor', 'Brushless, direct drive'], ['Load sensing', 'Yes'], ['Lid', 'Soft-close glass'], ['Energy rating (target)', '4 stars'], ['Water rating (target)', '4 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
+            ['Five programs on one dial. Pick one and it sets the temperature, spin and water for you', 'Weighs the load and uses only the water it needs', 'Direct-drive motor with no belt to wear out',
+             'Lid you can open mid-cycle to add the sock you dropped', 'Hot and cold water inlets, so solar hot water gets used'], 1))
     return out
 
 
@@ -88,11 +87,12 @@ def heatpumps():
         for t in (ESS, EXT):
             e = t == ESS
             out.append(V(nm(f'{kg} kg heat pump dryer', t), {'size': f'{kg} kg', 'range': t}, 'dryer',
-                f'{kg} kg. No vent needed. Filters come out by hand.' if e else f'{kg} kg with moisture sensing and a reversible door.',
-                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Type', 'Heat pump, no vent needed'], ['Size (W × D × H)', d[kg]], ['Programs', '8 on one dial' if e else '11 on one dial'],
-                 ['Water', 'Tank or drain hose, both in the box'], ['Energy rating (target)', '8 stars' if e else '9 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
-                ['Eight programs on one dial, plus a timed dry', 'Lint filter and condenser filter both pull out by hand', 'Stacks on a front-load washing machine with the stacking kit', 'Uses well under half the power of a vented dryer'] if e else
-                [SAME, 'Stops by itself when the clothes are dry', 'Door hinge swaps to either side', 'Drum light and a quieter fan'], 1, ['stack']))
+                f'{kg} kg. Three heats, one dial, no vent needed.' if e else 'The same dryer, with a drum light.',
+                [['Capacity', f'{kg} kg'], ['Suits', SUITS[kg]], ['Type', 'Heat pump, no vent needed'], ['Settings', 'Hot, Warm, Cool and a timer, on one dial'], ['Size (W × D × H)', d[kg]],
+                 ['Stops when dry', 'Yes, it senses the moisture'], ['Door', 'Hinge swaps to either side'], ['Drum light', 'No' if e else 'Yes'],
+                 ['Water', 'Tank or drain hose, both in the box'], ['Energy rating (target)', '9 stars'], ['Power', '230 V / 50 Hz / 10 A plug']],
+                ['Hot, Warm or Cool on one dial, and it stops by itself when the clothes are dry', 'A plain timer for when you just want 30 or 60 minutes', 'Lint filter and condenser filter both pull out by hand',
+                 'Door hinge swaps to either side', 'Uses well under half the power of a vented dryer'] if e else [SAME, 'Drum light, so nothing gets left behind'], 1, ['stack']))
     return out
 
 
@@ -124,7 +124,7 @@ LAUNDRY = {'key': 'laundry', 'title': 'Laundry', 'long': 'Laundry, cleaning and 
    'dims': [dim('size', SIZE_Q, {'5 kg': '1 to 2 people. The small one for the wall.', '7 kg': '1 to 3 people', '8 kg': '3 to 4 people', '10 kg': '5 or more people'})],
    'parts': [['Heating element', 'Medium · 30 min'], ['Drum belt', 'Easy · 20 min'], ['Lint filter', 'Easy · 1 min'], ['Door switch', 'Easy · 10 min'], ['Timer dial', 'Easy · 10 min']],
    'variants': vented()},
-  {'id': 'stick-vacuums', 'sec': 'Cleaning', 'title': 'Stick vacuums', 'sum': 'Cordless · Essential and Extra', 'tile': ['vacuum'], 'fw': 0,
+  {'id': 'stick-vacuums', 'sec': 'Cleaning', 'title': 'Stick vacuum', 'sum': 'Cordless, 70 minutes', 'tile': ['vacuum'], 'fw': 0,
    'blurb': 'Cordless, with a battery that clips out when it wears out.',
    'doesnt': ['Use a battery you can’t change', 'Need filters only we sell', 'Hide screws under glued panels', 'Stop working when a newer one comes out'],
    'dims': [RANGE],
@@ -166,6 +166,9 @@ LAUNDRY = {'key': 'laundry', 'title': 'Laundry', 'long': 'Laundry, cleaning and 
  ]}
 
 # ============================== KITCHEN ==============================
+FUNCS = '4: fan bake, bake, grill, fan grill'
+
+
 def oven(name, a, kind, cap, dims_, funcs, line, does):
     return V(name, a, kind, line, [['Capacity', cap], ['Functions', funcs], ['Size (W × H × D)', dims_], ['Fits', 'Standard Australian cabinet cut-out'], ['Controls', 'Knobs and a simple timer'],
                                    ['Door', 'Triple glazed, lifts off for cleaning'], ['Connection', 'Hardwired by a licensed electrician']], does, 1)
@@ -276,10 +279,10 @@ KITCHEN = {'key': 'kitchen', 'title': 'Kitchen', 'long': 'Kitchen',
    'dims': [dim('size', SIZE_Q, {'60 cm': 'The standard. 72 L, fits almost every kitchen.', '60 cm double': 'Two ovens in one tall cut-out.', '90 cm': '125 L. Two full trays side by side.'}, True), RANGE],
    'parts': [['Fan element', 'Medium · 30 min'], ['Grill element', 'Easy · 15 min'], ['Door seal', 'Easy · 5 min'], ['Fan motor', 'Medium · 40 min'], ['Knob set', 'Easy · 2 min']],
    'variants': [
-    oven('60 cm wall oven', {'size': '60 cm', 'range': ESS}, 'oven', '72 L', '595 × 595 × 570 mm', '5: fan bake, bake, grill, fan grill, defrost', '72 L, five functions, real knobs.', ['Five cooking functions on one knob', 'Temperature on a second knob, timer on a third', 'Elements and fan come out from the front', 'Door lifts off so you can clean it in the sink']),
-    oven('60 cm wall oven Extra', {'size': '60 cm', 'range': EXT}, 'oven', '72 L', '595 × 595 × 570 mm', '8, including pizza and slow cook', 'Cleans itself, with a meat probe.', [SAME, 'Cleans itself by burning spills to ash (pyrolytic)', 'Meat probe that plugs into the oven wall', 'Telescopic shelf runners and a soft-close door']),
-    oven('60 cm double wall oven', {'size': '60 cm double'}, 'doubleoven', '72 L and 46 L', '595 × 888 × 570 mm', '8 in the main oven, 4 in the top oven', 'Two ovens in one tall cut-out.', ['Two separate ovens, each with its own knobs', 'Main oven cleans itself (pyrolytic)', 'Cook a roast and a dessert at different temperatures', 'Both doors lift off for cleaning']),
-    oven('90 cm wall oven', {'size': '90 cm'}, 'wideoven', '125 L', '895 × 595 × 570 mm', '8, including rotisserie', '125 L for big families and big trays.', ['Fits two full-size trays side by side', 'Two fans for even heat across the width', 'Cleans itself (pyrolytic)', 'Telescopic runners on three shelf levels'])]},
+    oven('60 cm wall oven', {'size': '60 cm', 'range': ESS}, 'oven', '72 L', '595 × 595 × 570 mm', FUNCS, '72 L, four functions, three knobs.', ['Four cooking functions on one knob', 'Temperature on a second knob, timer on a third', 'Telescopic shelf runners', 'Elements and fan come out from the front', 'Door lifts off so you can clean it in the sink']),
+    oven('60 cm wall oven Extra', {'size': '60 cm', 'range': EXT}, 'oven', '72 L', '595 × 595 × 570 mm', FUNCS, 'The same oven, and it cleans itself.', [SAME, 'Cleans itself by burning spills to ash (pyrolytic)', 'Soft-close door']),
+    oven('60 cm double wall oven', {'size': '60 cm double'}, 'doubleoven', '72 L and 46 L', '595 × 888 × 570 mm', FUNCS + ', in each oven', 'Two ovens in one tall cut-out.', ['Two separate ovens, each with its own knobs', 'Cook a roast and a dessert at different temperatures', 'Main oven cleans itself (pyrolytic)', 'Both doors lift off for cleaning']),
+    oven('90 cm wall oven', {'size': '90 cm'}, 'wideoven', '125 L', '895 × 595 × 570 mm', FUNCS, '125 L for big families and big trays.', ['Fits two full-size trays side by side', 'Two fans for even heat across the width', 'Cleans itself (pyrolytic)', 'Telescopic runners on three shelf levels'])]},
   {'id': 'induction-cooktops', 'sec': 'Cooking', 'title': 'Induction cooktops', 'sum': '30, 60 and 90 cm', 'tile': ['cooktop'], 'fw': 1,
    'blurb': 'Fast, safe and easy to clean. Every zone has its own knob.',
    'doesnt': ['Use touch sliders that fail with wet hands', 'Need Wi-Fi, an app or an account', 'Beep at you for no reason', 'Pair zones to one control board'],
@@ -370,14 +373,12 @@ KITCHEN = {'key': 'kitchen', 'title': 'Kitchen', 'long': 'Kitchen',
 # ============================== COOLING ==============================
 def splits():
     out = []
-    for kw, heat, t, room, en in ((2.5, 3.2, ESS, 20, 5), (3.5, 3.7, ESS, 30, 4.5), (3.5, 3.7, EXT, 30, 5.5), (5.0, 6.0, ESS, 45, 4), (5.0, 6.0, EXT, 45, 4.5), (7.1, 8.0, ESS, 60, 3.5), (8.0, 9.0, EXT, 70, 3.5)):
-        e = t == ESS
-        out.append(V(nm(f'{kw} kW split system', t), {'size': f'{kw} kW', 'range': t}, 'splitsystem',
-            f'Cools and heats rooms up to about {room} m².' if e else f'Quieter, with coastal protection. Rooms up to about {room} m².',
-            [['Cooling', f'{kw} kW'], ['Heating', f'{heat} kW'], ['Room size', f'Up to about {room} m²'], ['Type', 'Reverse cycle heat pump, inverter'], ['Refrigerant', 'R32'], ['Indoor noise', 'From 21 dB' if e else 'From 19 dB'],
-             ['Energy rating (target)', f'{en} stars cooling'], ['Remote', 'Buttons, takes AAA batteries'], ['Install', 'By a licensed installer']],
-            ['Cools in summer and heats in winter', 'Simple remote with real buttons', 'Filters slide out and rinse under the tap', 'Standard pipe sizes and fittings, so any installer can fit it'] if e else
-            [SAME, 'Quieter indoor and outdoor units', 'Coated outdoor coil that stands up to salt air', 'Wider louvres that push air further across the room'], 1))
+    for kw, heat, room, en in ((2.5, 3.2, 20, 5.5), (3.5, 3.7, 30, 5.5), (5.0, 6.0, 45, 4.5), (7.1, 8.0, 60, 3.5), (8.0, 9.0, 70, 3.5)):
+        out.append(V(f'{kw} kW split system', {'size': f'{kw} kW'}, 'splitsystem', f'Cools and heats rooms up to about {room} m². Quiet, and built for salt air.',
+            [['Cooling', f'{kw} kW'], ['Heating', f'{heat} kW'], ['Room size', f'Up to about {room} m²'], ['Type', 'Reverse cycle heat pump, inverter'], ['Refrigerant', 'R32'], ['Indoor noise', 'From 19 dB'],
+             ['Outdoor coil', 'Coated for coastal air'], ['Energy rating (target)', f'{en} stars cooling'], ['Remote', 'Buttons, takes AAA batteries'], ['Install', 'By a licensed installer']],
+            ['Cools in summer and heats in winter', 'Simple remote with real buttons: on, off, mode, temperature, fan', 'Filters slide out and rinse under the tap', 'Coated outdoor coil that stands up to salt air',
+             'Wide louvres that push air right across the room', 'Standard pipe sizes and fittings, so any installer can fit it'], 1))
     return out
 
 
@@ -410,7 +411,7 @@ COOLING = {'key': 'cooling', 'title': 'Cooling', 'long': 'Cooling',
    'variants': [V('132 cm ceiling fan', {}, 'ceilingfan', 'Quiet motor, five speeds, wall control, and a light.', [['Size', '132 cm (52 inch)'], ['Motor', 'DC, 5 speeds'], ['Control', 'Wall panel with real buttons'], ['Blades', '3, painted steel'], ['Light', 'Takes a standard LED globe'], ['Install', 'By a licensed electrician']],
       ['Five speeds, from barely moving to flat out', 'Summer and winter switch on the wall panel', 'Steel blades for coastal and covered outdoor areas', 'Light takes a standard globe, not a sealed panel'], 1)]},
   {'id': 'pedestal-and-desk-fans', 'sec': 'Fans', 'title': 'Pedestal and desk fans', 'sum': '30, 40 and 50 cm', 'tile': ['pedestalfan'], 'fw': 1,
-   'blurb': 'The cheapest cooling there is. Extra adds a plain remote and a timer.',
+   'blurb': 'The cheapest cooling there is. Every one comes with a plain remote and a timer.',
    'doesnt': ['Need an app or a hub', 'Use a remote you can’t replace', 'Have a sealed motor you can’t service', 'Hum'],
    'dims': [dim('size', SIZE_Q, {'30 cm': 'Desk fan', '40 cm': 'Pedestal fan. The usual size.', '50 cm': 'Pedestal fan for a big room or patio'}), RANGE],
    'parts': [['Blade', 'Easy · 5 min'], ['Guard', 'Easy · 5 min'], ['Switch block', 'Easy · 15 min'], ['Capacitor', 'Medium · 20 min'], ['Motor', 'Medium · 40 min']],
@@ -446,12 +447,13 @@ def mon(name, a, line, specs, does):
     return V(name, a, 'monitor', line, specs + [['Inputs', IO], ['Stand', 'In the box. Height, tilt and swivel.'], ['Mount', 'Standard VESA 100']], does, 0, ['monmount'])
 
 
-def pc(tier, who, cpu, ram, ssd, ram_opts, ssd_opts, si, does):
+def pc(tier, who, cpu, intel, ram, ssd, ram_opts, ssd_opts, si, does):
     v = V(f'Mini PC {tier}', {'range': tier}, 'minipc', who,
-          [['Processor', cpu], ['Memory', ram + ', two standard slots'], ['Storage', ssd + ' SSD, two M.2 slots'], ['Ports', '2 × HDMI, 1 × DisplayPort, 2 × USB-C (power, video and audio), 4 × USB-A, Ethernet, 3.5 mm'],
+          [['Processor', f'{cpu} or {intel}, your pick'], ['Memory', ram + ', two standard slots'], ['Storage', ssd + ' SSD, two M.2 slots'], ['Ports', '2 × HDMI, 1 × DisplayPort, 2 × USB-C (power, video and audio), 4 × USB-A, Ethernet, 3.5 mm'],
            ['Wireless', 'Wi-Fi 6E and Bluetooth, on a swappable card'], ['Operating system', 'Your pick of Ubuntu, Fedora, Debian or Bazzite'], ['Opens with', 'One thumb screw'], ['Size', '130 × 130 × 50 mm']], does)
     pick = lambda label, opts, d: {'type': 'pick', 'label': label, 'd': d, 'opts': [[o, ''] for o in opts]}
-    v['ad'] = [{'type': 'pick', 'label': 'Operating system', 'd': 0, 'opts': [['Ubuntu', 'The easy all-rounder.'], ['Fedora', 'Newer software, sooner.'], ['Debian', 'Steady and unchanging.'], ['Bazzite', 'Built for games.']]},
+    v['ad'] = [{'type': 'pick', 'label': 'Processor', 'd': 0, 'opts': [[cpu, ''], [intel, '']]},
+               {'type': 'pick', 'label': 'Operating system', 'd': 0, 'opts': [['Ubuntu', 'The easy all-rounder.'], ['Fedora', 'Newer software, sooner.'], ['Debian', 'Steady and unchanging.'], ['Bazzite', 'Built for games.']]},
                pick('Memory', ram_opts, 0), pick('Storage', ssd_opts, si)]
     return v
 
@@ -476,7 +478,7 @@ TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
     mon('27-inch 1440p monitor', {'size': '27 inch', 'screen': '1440p'}, '1440p, 100 Hz. More room to work.', [['Screen', '27 inch IPS'], ['Resolution', '2560 × 1440'], ['Refresh', '100 Hz']], ['Real buttons for input, brightness and power', 'USB-C runs a laptop with one cable', 'Stand goes up, down, tilts and swivels', 'Power supply is a separate, swappable part']),
     mon('27-inch 4K monitor', {'size': '27 inch', 'screen': '4K'}, 'Sharp 4K with 90 W USB-C charging.', [['Screen', '27 inch IPS'], ['Resolution', '3840 × 2160'], ['Refresh', '60 Hz'], ['HDR', 'HDR10'], ['USB-C charging', '90 W']], ['Real buttons for input, brightness and power', '4K sharpness for text and photos', 'Charges a laptop at 90 W over the same USB-C cable', 'Built-in USB hub for keyboard and mouse']),
     mon('34-inch ultrawide monitor', {'size': '34 inch', 'screen': 'Ultrawide'}, 'Ultrawide 1440p, 120 Hz, gently curved.', [['Screen', '34 inch VA, curved'], ['Resolution', '3440 × 1440'], ['Refresh', '120 Hz'], ['USB-C charging', '90 W']], ['Real buttons for input, brightness and power', 'Two windows side by side with room to spare', '120 Hz for smoother scrolling and games', 'Charges a laptop at 90 W over USB-C'])]},
-  {'id': 'tv-boxes', 'sec': 'Screens', 'title': 'TV boxes', 'sum': 'Essential and Extra', 'tile': ['tvbox'], 'fw': 1,
+  {'id': 'tv-boxes', 'sec': 'Screens', 'title': 'TV box', 'sum': 'Android TV, no ads', 'tile': ['tvbox'], 'fw': 1,
    'blurb': 'The smart part, kept separate. It runs Android TV with our own clean home screen: your apps, your inputs, no ads.',
    'dims': [RANGE],
    'parts': [['Remote control', 'Easy · 1 min'], ['Power supply', 'Easy · 1 min'], ['Storage card', 'Easy · 5 min'], ['Mounting clip', 'Easy · 1 min'], ['Main board', 'Medium · 20 min']],
@@ -486,14 +488,14 @@ TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
     V('TV box Extra', {'range': EXT}, 'tvbox', 'Faster, with Dolby Vision and Dolby Atmos.', [['Video', '4K, HDR10 and Dolby Vision'], ['Audio', 'Dolby Atmos pass-through'], ['Memory', '8 GB'], ['Storage', '128 GB, plus microSD'], ['Ports', '1 × HDMI, 1 × DisplayPort, 1 × USB-C (power, video and audio), 2 × USB-A, Ethernet'], ['Antenna in', 'Yes, twin tuner'], ['Software', 'Android TV with the Plentech home screen'], ['Wireless', 'Wi-Fi 6E and Bluetooth']],
       [SAME, 'Twin tuner: watch one channel, record another to USB', 'Dolby Vision and Dolby Atmos', 'Quicker to open apps and switch between them'])]},
   {'id': 'mini-pcs', 'sec': 'Computers', 'title': 'Mini PCs', 'sum': 'Three models, with Linux', 'tile': ['minipc'], 'fw': 0,
-   'blurb': 'Small desktop computers that ship with Linux. Pick a model, then change the operating system, memory or storage to suit. Everything inside is a standard part.',
+   'blurb': 'Small desktop computers that ship with Linux. Pick a model, then choose Intel or Ryzen, the operating system, memory and storage. Everything inside is a standard part.',
    'doesnt': ['Come loaded with trial software', 'Solder the memory or storage down', 'Need an online account to set up', 'Stop getting updates: Linux keeps going'],
-   'dims': [dim('range', 'Which model?', {'Essential': 'Ryzen 3, 8 GB. Email, videos and documents.', 'Family': 'Ryzen 5, 16 GB. The family computer.', 'Extra': 'Ryzen 7, 32 GB. Work, editing and games.'})],
+   'dims': [dim('range', 'Which model?', {'Essential': 'Ryzen 3 or Core i3, 8 GB. Email, videos and documents.', 'Family': 'Ryzen 5 or Core i5, 16 GB. The family computer.', 'Extra': 'Ryzen 7 or Core i7, 32 GB. Work, editing and games.'})],
    'parts': [['Memory stick', 'Easy · 2 min'], ['SSD', 'Easy · 5 min'], ['Wi-Fi card', 'Easy · 5 min'], ['Fan', 'Easy · 10 min'], ['Power supply', 'Easy · 1 min']],
    'variants': [
-    pc('Essential', 'For email, videos, documents and drawing. Great for kids and grandparents.', 'AMD Ryzen 3', '8 GB', '256 GB', ['8 GB', '16 GB'], ['256 GB', '512 GB', '1 TB'], 0, ['Email, web, video calls and documents without fuss', 'Silent most of the time', 'Set up and ready to use out of the box', 'Add memory or storage later with one thumb screw']),
-    pc('Family', 'The family computer. Homework, photos, a bit of everything.', 'AMD Ryzen 5', '16 GB', '512 GB', ['16 GB', '32 GB'], ['512 GB', '1 TB', '2 TB'], 0, ['Everything the Essential does, faster', 'Plenty of tabs, photo editing and light games', 'Runs two 4K screens', 'Add memory or storage later with one thumb screw']),
-    pc('Extra', 'The quick one. Work, video editing and games.', 'AMD Ryzen 7', '32 GB', '2 TB', ['32 GB', '64 GB'], ['1 TB', '2 TB', '4 TB'], 1, ['Video editing, coding and proper gaming', 'Runs three 4K screens', 'Bazzite turns it into a lounge-room games machine', 'Add memory or storage later with one thumb screw'])]},
+    pc('Essential', 'For email, videos, documents and drawing. Great for kids and grandparents.', 'AMD Ryzen 3', 'Intel Core i3', '8 GB', '256 GB', ['8 GB', '16 GB'], ['256 GB', '512 GB', '1 TB'], 0, ['Email, web, video calls and documents without fuss', 'Silent most of the time', 'Set up and ready to use out of the box', 'Add memory or storage later with one thumb screw']),
+    pc('Family', 'The family computer. Homework, photos, a bit of everything.', 'AMD Ryzen 5', 'Intel Core i5', '16 GB', '512 GB', ['16 GB', '32 GB'], ['512 GB', '1 TB', '2 TB'], 0, ['Everything the Essential does, faster', 'Plenty of tabs, photo editing and light games', 'Runs two 4K screens', 'Add memory or storage later with one thumb screw']),
+    pc('Extra', 'The quick one. Work, video editing and games.', 'AMD Ryzen 7', 'Intel Core i7', '32 GB', '2 TB', ['32 GB', '64 GB'], ['1 TB', '2 TB', '4 TB'], 1, ['Video editing, coding and proper gaming', 'Runs three 4K screens', 'Bazzite turns it into a lounge-room games machine', 'Add memory or storage later with one thumb screw'])]},
   {'id': 'sound', 'sec': 'Sound', 'title': 'Sound', 'sum': 'Soundbars, subwoofer and rear speakers', 'tile': ['soundbar', 'subwoofer'], 'fw': 1,
    'blurb': 'Start with a soundbar. Add the subwoofer when you’re ready, then plug rear speakers into the subwoofer for full 5.1 surround. Buy it in steps, not all at once.',
    'dims': [dim('type', 'What are you after?', {'Soundbar': 'Start here.', 'Subwoofer': 'Adds bass to the Soundbar Extra.', 'Rear speakers': 'The last step to 5.1. They plug into the subwoofer.'}, True), RANGE],
@@ -504,5 +506,51 @@ TECH = {'key': 'tech', 'title': 'Tech', 'long': 'Tech',
     V('Subwoofer', {'type': 'Subwoofer'}, 'subwoofer', 'Adds the bass to the Soundbar Extra, and powers the rear speakers.', [['Driver', '20 cm'], ['Links to', 'Soundbar Extra, by cable or wirelessly'], ['Rear speaker outputs', '2, standard speaker terminals'], ['Size', '300 × 300 × 380 mm']], ['Turns the Soundbar Extra into a 3.1 system', 'Has the amplifier for two rear speakers built in', 'Standard speaker terminals, so any speakers will work', 'Sits anywhere in the room'], 0, ['rears']),
     V('Rear speakers (pair)', {'type': 'Rear speakers'}, 'speaker', 'The last step to 5.1 surround.', [['Speakers', '2, wall or shelf'], ['Connects to', 'The subwoofer, with ordinary speaker wire'], ['Wire', '2 × 10 m in the box'], ['Size', '110 × 180 × 110 mm each']], ['Plug into the subwoofer for full 5.1 surround', 'Ordinary speaker wire, nothing special', 'Wall brackets in the box', 'Work with any amplifier if you ever change systems'])]},
  ]}
+
+# ---------------------------------------------------------------- one range
+# Only these product types keep an Extra, and it only ever adds luxuries.
+KEEP_EXTRA = {'washing-machines', 'heat-pump-dryers', 'wall-ovens', 'sound', 'mini-pcs'}
+WORDS = [('Quieter', 'Quiet'), ('brighter LED', 'bright LED'), ('Stronger motor', 'Strong motor'), ('quieter', 'quiet'),
+         ('Larger clip-out pack, fits the Essential too', 'Clip-out pack, sold separately too'), ('8 on one dial', '4 on one dial'),
+         ('Six programs on one dial, including a 30 minute quick wash', 'Four programs on one dial: Everyday, Heavy, Quick and Rinse'),
+         ('Three speeds and a light switch', 'Four speeds and a light switch'), ('The same fan, with a remote and a timer.', 'Three speeds, a plain remote and a timer.'),
+         ('A bigger battery, a stronger motor and a second floor head.', 'Cordless, up to 70 minutes, with a battery that clips out.'),
+         ('Faster, with Dolby Vision and Dolby Atmos.', '4K streaming with a clean home screen. No ads.'), ('Quiet, brighter and cheaper to run.', 'Quiet inverter compressor, two dials, no dispenser.'),
+         ('Brighter', 'Bright')]
+DROP = {SAME, 'A fourth, flat-out speed for searing', 'Quicker to open apps and switch between them', 'Three power levels on one switch and nothing else'}
+
+
+def _w(t):
+    for a, b in WORDS:
+        t = t.replace(a, b)
+    return t
+
+
+def one_range(f):
+    """Fold Essential and Extra into one product that has everything."""
+    groups = {}
+    for v in f['variants']:
+        key = tuple(sorted((k, x) for k, x in v['a'].items() if k != 'range'))
+        groups.setdefault(key, {})[v['a'].get('range')] = v
+    out = []
+    for g in groups.values():
+        e, x = g.get(ESS), g.get(EXT)
+        v = dict(x or e or list(g.values())[0])
+        if e and x:
+            v['d'] = e['d'] + x['d']
+        v['d'] = [_w(d) for d in v['d'] if d not in DROP]
+        v['n'] = v['n'].replace(' Extra, ', ', ')
+        v['l'] = _w(v['l'])
+        v['s'] = [[k, _w(val)] for k, val in v['s']]
+        v['a'] = {k: val for k, val in v['a'].items() if k != 'range'}
+        out.append(v)
+    f['variants'] = out
+    f['dims'] = [d for d in f['dims'] if d['k'] != 'range']
+
+
+for _c in (LAUNDRY, KITCHEN, COOLING, TECH):
+    for _f in _c['families']:
+        if _f['id'] not in KEEP_EXTRA:
+            one_range(_f)
 
 CATS = [LAUNDRY, KITCHEN, COOLING, TECH]

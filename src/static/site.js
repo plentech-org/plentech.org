@@ -8,8 +8,7 @@
       var n = PT.get().length;
       document.querySelectorAll('[data-saved-count]').forEach(function (el) { el.textContent = n; el.hidden = n === 0; });
     },
-    esc: function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
-    svg: function (inner, px) { return '<svg class="draw" style="width:' + px + 'px" viewBox="0 0 120 140" fill="none" stroke="#111111" stroke-width="' + (px < 120 ? 3 : 2.5) + '" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
+    esc: function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   };
   PT.count();
   window.addEventListener('storage', PT.count);
