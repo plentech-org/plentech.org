@@ -235,8 +235,8 @@ STORY = {
         'box': ['Air fryer, drawer and basket', 'User manual, printed'],
     },
     'split-systems': {
-        'ctl': {'h': 'A remote with real buttons.', 'p': 'Five buttons. It takes AAA batteries and it’s cheap to replace.', 'cols': SET,
-                'rows': [['On / off', 'The obvious', 'One button.'], ['Mode', 'Cool, heat, dry or fan', 'Press to step through.'], ['Temperature', 'Up and down', '16° to 30°.'], ['Fan', 'Low, medium, high, auto', 'Press to step through.'], ['Swing', 'Louvres', 'Sweep, or stop where you like.']]},
+        'ctl': {'h': 'A remote with real buttons.', 'p': 'Seven real buttons. It takes AAA batteries and it’s cheap to replace.', 'cols': SET,
+                'rows': [['On / off', 'The obvious', 'One button.'], ['Mode', 'Cool, heat, dry or fan', 'Press to step through.'], ['Temperature', 'Up and down', '16° to 30°.'], ['Fan', 'Low, medium, high, auto', 'Press to step through.'], ['Swing', 'Louvres', 'Sweep, or stop where you like.'], ['Timer', 'On or off later', 'Each press adds an hour.'], ['Sleep', 'Overnight', 'Lets the room drift a degree or two and runs quieter.']]},
         'blocks': [
             ['Sized for the room', 'Too big wastes power. Too small never catches up. Pick by the size of the room and it will sit quietly and hold the temperature.', 'hero'],
             ['Filters under the tap', 'The front lifts up, the two filters slide out, and you rinse them in the sink.', 'front'],

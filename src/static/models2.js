@@ -1,7 +1,7 @@
 /* Plentech product models, part 2: cleaning, ironing, benchtop, cooling, tech and the smart module. */
 (function (G) {
   var Models = (typeof module !== 'undefined' && module.exports) ? require('./models.js') : G.Models, M = Models.M, h = Models.h;
-  var B = h.B, C = h.C, E = h.E, RB = h.RB, kid = h.kid, on = h.on, knob = h.knob, fp = h.fp, L_ = h.L_, LP = h.LP, R = h.R, O = h.O, L = h.L, PG = h.PG, T = h.T, screw = h.screw, mark = h.mark, word = h.word, lines = h.lines, ico = h.ico, dialKnob = h.dialKnob, btn = h.btn, led = h.led, startBtn = h.startBtn, rear = h.rear, rearLabels = h.rearLabels, feet = h.feet, scene = h.scene, POINTER = h.POINTER;
+  var tube = h.tube, B = h.B, C = h.C, E = h.E, RB = h.RB, kid = h.kid, on = h.on, knob = h.knob, fp = h.fp, L_ = h.L_, LP = h.LP, R = h.R, O = h.O, L = h.L, PG = h.PG, T = h.T, screw = h.screw, mark = h.mark, word = h.word, lines = h.lines, ico = h.ico, dialKnob = h.dialKnob, btn = h.btn, led = h.led, startBtn = h.startBtn, rear = h.rear, rearLabels = h.rearLabels, feet = h.feet, scene = h.scene, POINTER = h.POINTER;
   var INK = '#111111', BLUE = '#2440F0', LB = '#6E8BFF', GLASS = '#262C34', STEEL = '#C4C8CD', GREY = '#8A8A86', WH = '#FFFFFF', TANK = '#9DB2FF';
   function P(ax, x, y, z, prof, c, o) { var k = C(ax, x, y, z, prof[0][1], prof[prof.length - 1][0], c, o); k.prof = prof; return k; }
   function free(par, ch) { return kid(par, 'free', ch); }
@@ -35,10 +35,10 @@
     return sc;
   };
   M.steammop = function (p) {
-    var rot = /Rotary/.test(p.name || ''), head = rot ? RB(-170, 22, -100, 340, 44, 200, 60, 'y', 'k') : RB(-150, 10, -90, 300, 30, 180, 40, 'y', 'k'), sc = scene([head], 360, 1200, 320);
+    var HP = [[-150, -72], [-150, 6], [-112, 60], [-50, 92], [50, 92], [112, 60], [150, 6], [150, -72], [128, -92], [-128, -92]], rot = /Rotary/.test(p.name || ''), head = rot ? RB(-170, 22, -100, 340, 44, 200, 60, 'y', 'k') : E(HP, 'y', 10, 30, 'k', { smooth: 1, taper: .9 }), sc = scene([head], 360, 1200, 320), TOP = rot ? 'top' : 'end';
     if (rot) { kid(head, 'bottom', C('y', -86, 0, 6, 82, 22, 'p')); kid(head, 'bottom', C('y', 86, 0, 6, 82, 22, 'p')); head.f.top = O(84, 106, 60, 'none', GREY) + O(256, 106, 60, 'none', GREY); }
-    else { kid(head, 'bottom', RB(-154, 0, -94, 308, 10, 188, 40, 'y', 'p')); head.f.top = R(24, 20, 252, 140, 'none', GREY, 26); }
-    var hy = rot ? 66 : 40, neck = kid(head, 'top', C('y', 0, hy, -20, 20, 46, 'k'));
+    else { kid(head, 'start', E(HP.map(function (q) { return [q[0] * 1.03, q[1] * 1.03]; }), 'y', 0, 10, 'p', { smooth: 1 })); head.f.end = O(0, -30, 26, 'none', GREY); }
+    var hy = rot ? 66 : 40, neck = kid(head, TOP, C('y', 0, hy, -20, 20, 46, 'k'));
     var bod = kid(neck, 'end', P('y', 0, hy + 46, -20, [[0, 24], [30, 46], [230, 50], [290, 40], [310, 22]], 'w'));
     bod.dec = [{ o: [-26, hy + 46 + 250, 31], u: [1, 0, 0], v: [0, -1, 0], n: [0, 0, 1], s: R(0, 0, 52, 170, TANK, INK, 22) + L(0, 70, 52, 70, WH) + mark(26, 205, 11) }];
     var pole = kid(bod, 'end', C('y', 0, hy + 356, -20, 13, 520, 's'));
@@ -49,26 +49,33 @@
   };
   var IRON = [[-140, 0], [-112, 22], [-72, 44], [-10, 58], [70, 60], [130, 54], [140, 40], [140, -40], [130, -54], [70, -60], [-10, -58], [-72, -44], [-112, -22]];
   M.iron = function () {
-    var sole = E(IRON, 'y', 0, 6, 's', { smooth: 1 }), sc = scene([sole], 300, 160, 130), sc2 = function (k) { return IRON.map(function (q) { return [40 + (q[0] - 40) * k, q[1] * k]; }); };
-    var tank = kid(sole, 'end', E(sc2(.97), 'y', 6, 30, 't', { smooth: 1, taper: .9, tc: [40, 0] }));
-    var top = kid(tank, 'end', E(sc2(.875), 'y', 36, 62, 'w', { smooth: 1, taper: .6, tc: [60, 0] }));
-    var rearP = kid(top, 'end', RB(92, 98, -18, 50, 40, 36, 14, 'y', 'k')), frontP = kid(top, 'end', RB(-52, 98, -15, 34, 36, 30, 12, 'y', 'k'));
-    var grip = free(top, RB(-66, 128, -18, 212, 32, 36, 15, 'x', 'k'));
-    var d = kid(top, 'end', C('y', 34, 98, 0, 20, 10, 's')); d.f.end = POINTER(21);
-    free(grip, B(-56, 160, -9, 30, 5, 18, 'b')); free(top, C('x', 140, 118, 0, 9, 40, 'k'));
-    LP(sc, 'Steel soleplate', [-120, 3, 0]); LP(sc, 'Water tank', [-60, 22, 44]); LP(sc, 'Temperature dial', [34, 108, 0], 'top'); LP(sc, 'Steam button', [-41, 165, 0], 'top'); LP(sc, 'Handle', [50, 160, 0], 'top'); LP(sc, 'Replaceable cord', [178, 118, 0]);
+    var sole = E(IRON, 'y', 0, 5, 's', { smooth: 1 }), sc = scene([sole], 470, 200, 150, { foot: [50, 10, 230, 80] }), sk = function (k) { return IRON.map(function (q) { return [30 + (q[0] - 30) * k, q[1] * k]; }); };
+    var skirt = kid(sole, 'end', E(sk(.97), 'y', 5, 28, 'w', { smooth: 1, taper: .9, tc: [40, 0] }));
+    // water tank at the front, heel at the back, and a handle across the top: a closed loop, like a modern iron
+    var tank = free(skirt, E([[-106, 33], [-4, 33], [-16, 96], [-40, 118], [-70, 112], [-96, 78]], 'z', -30, 60, 't', { smooth: 1 }));
+    free(tank, E([[-100, 35], [-10, 35], [-18, 76], [-92, 72]], 'z', -27, 54, 'l', { smooth: 1 }));
+    var heel = free(skirt, E([[58, 33], [136, 33], [144, 84], [132, 150], [104, 160], [82, 138], [66, 84]], 'z', -34, 68, 'w', { smooth: 1 }));
+    var rot = ['z', 13, [-62, 124, 0]], grip = free(skirt, RB(-62, 108, -18, 184, 34, 36, 16, 'x', 'k', { rot: rot }));
+    free(grip, B(-40, 142, -9, 22, 5, 18, 'b')); free(grip, B(-12, 142, -9, 22, 5, 18, 's'));
+    var d = kid(skirt, 'end', C('y', 28, 33, 0, 23, 13, 's')); d.f.end = POINTER(23);
+    free(skirt, C('x', -132, 36, 0, 5, 12, 'k'));
+    free(heel, P('x', 140, 118, 0, [[0, 9], [8, 14], [18, 10]], 'k'));
+    tube([[156, 118, 0], [184, 140, 4], [206, 132, 12], [226, 96, 22], [238, 46, 32], [256, 8, 42], [320, 6, 60]], 5, 'k').forEach(function (t) { sc.items.push(t); });
+    LP(sc, 'Steel soleplate', [-120, 2, 20]); LP(sc, 'Water tank', [-60, 70, 30], 'front'); LP(sc, 'Temperature dial', [28, 46, 0], 'top'); LP(sc, 'Steam and spray buttons', [-20, 152, 0], 'top'); LP(sc, 'Soft-grip handle', [50, 158, 0], 'top'); LP(sc, 'Heel rest', [140, 60, 0]); LP(sc, 'Swivel cord, replaceable', [215, 120, 16]); LP(sc, 'Spray nozzle', [-138, 36, 0]);
     return sc;
   };
   M.steamer = function () {
-    var base = RB(-160, 0, -120, 320, 130, 240, 50, 'y', 'w'), sc = scene([base], 520, 1620, 300);
-    base.f.front = mark(160, 80, 14); var tank = kid(base, 'top', RB(-110, 130, -90, 200, 190, 180, 40, 'y', 't')); kid(tank, 'top', RB(-106, 320, -86, 192, 14, 172, 38, 'y', 'k'));
-    free(tank, RB(-104, 134, -84, 188, 110, 168, 36, 'y', 'l'));
-    var d = free(base, C('z', 100, 66, 120, 22, 12, 's')); d.f.end = POINTER(22);
-    var pole = kid(base, 'top', C('y', 120, 130, -60, 14, 1380, 's')); kid(pole, 'end', C('y', 120, 1510, -60, 9, 60, 's'));
-    var hang = free(pole, RB(-90, 1480, -68, 420, 16, 16, 7, 'x', 's'));
-    var hose = kid(base, 'top', C('y', 120, 130, 60, 15, 780, 'd', { rot: ['z', 9, [120, 130, 60]] }));
-    var hd = free(pole, RB(96, 1180, -40, 70, 150, 54, 20, 'y', 'k')); hd.f.front = R(14, 16, 42, 50, 'none', GREY, 8) + lines(14, 16, 42, 50, 5, GREY); free(hd, B(124, 1250, 14, 14, 30, 8, 'b'));
-    LP(sc, 'Water tank (lifts off)', [-110, 230, 90]); LP(sc, 'Heat dial', [100, 66, 132], 'front'); LP(sc, 'Telescopic pole', [120, 700, -60]); LP(sc, 'Hanger bar', [-60, 1490, -60]); LP(sc, 'Steam head', [131, 1300, 14], 'front'); LP(sc, 'Hose', [30, 560, 60]);
+    var base = RB(-150, 0, -115, 300, 110, 230, 58, 'y', 'w'), sc = scene([base], 620, 1560, 320);
+    base.f.front = mark(70, 62, 13); var d = free(base, C('z', 80, 56, 115, 24, 12, 's')); d.f.end = POINTER(24);
+    var tank = kid(base, 'top', RB(-104, 110, -88, 208, 210, 176, 46, 'y', 't')); free(tank, RB(-98, 114, -82, 196, 130, 164, 42, 'y', 'l'));
+    var cap = kid(tank, 'top', RB(-100, 320, -84, 200, 16, 168, 44, 'y', 'k')); kid(cap, 'top', RB(-40, 336, -14, 80, 12, 28, 10, 'y', 'k'));
+    var p1 = kid(base, 'top', C('y', -126, 110, -86, 14, 720, 's')), col = kid(p1, 'end', C('y', -126, 830, -86, 18, 34, 'k')), p2 = kid(col, 'end', C('y', -126, 864, -86, 11, 600, 's'));
+    var topY = 1464, hub = kid(p2, 'end', RB(-146, topY, -98, 40, 30, 24, 8, 'z', 'k'));
+    free(hub, RB(-126, topY + 6, -93, 200, 12, 14, 6, 'x', 's', { rot: ['z', -13, [-126, topY + 12, -86]] })); free(hub, RB(-326, topY + 6, -93, 200, 12, 14, 6, 'x', 's', { rot: ['z', 13, [-126, topY + 12, -86]] }));
+    kid(hub, 'top', C('y', -126, topY + 30, -86, 5, 44, 's'));
+    var hd = free(p2, RB(-112, 1150, -72, 74, 150, 46, 20, 'y', 'k')); hd.f.front = R(12, 14, 50, 46, '#3A3D42', '#6B6F76', 8) + lines(12, 14, 50, 46, 5, '#6B6F76') + R(26, 96, 22, 30, BLUE, WH, 6);
+    tube([[96, 112, 30], [150, 380, 60], [170, 680, 50], [140, 940, 10], [40, 1090, -30], [-74, 1150, -50]], 13, 'd').forEach(function (t) { sc.items.push(t); });
+    LP(sc, 'Water tank (lifts off)', [-104, 230, 60]); LP(sc, 'Filler cap', [0, 348, 0], 'top'); LP(sc, 'Heat dial', [80, 56, 128], 'front'); LP(sc, 'Telescopic pole', [-126, 600, -86]); LP(sc, 'Hanger', [40, topY - 20, -86]); LP(sc, 'Steam head', [-75, 1260, -26], 'front'); LP(sc, 'Steam trigger', [-75, 1190, -26], 'front'); LP(sc, 'Hose', [165, 600, 54]);
     return sc;
   };
   // ------------------------------------------------------------ benchtop
@@ -138,13 +145,13 @@
     out.f.front = O(cx, OH / 2, r, GLASS, INK) + [.85, .7, .55, .4, .25].map(function (t) { return O(cx, OH / 2, r * t, 'none', '#59616B'); }).join('') + L(cx - r, OH / 2, cx + r, OH / 2, '#59616B') + L(cx, OH / 2 - r, cx, OH / 2 + r, '#59616B') + O(cx, OH / 2, r * .14, STEEL, INK) + word(OW - 150, 50, 22) + L(OW * .78, 80, OW * .78, OH - 30, GREY);
     out.f.back = lines(30, 30, OW - 60, OH - 60, 26, GREY, true) + R(30, 30, OW - 60, OH - 60, 'none', GREY, 4); out.f.right = R(60, OH - 200, 180, 150, STEEL, INK, 4) + screw(76, OH - 184) + screw(224, OH - 184) + O(120, OH - 90, 12, GLASS, INK) + O(170, OH - 90, 12, GLASS, INK);
     knob(out, 'bottom', 80, 150, 30, 30, 'k'); knob(out, 'bottom', OW - 80, 150, 30, 30, 'k');
-    sc.items = [out, inn];
+    sc.items = [out, inn]; sc.foot = [0, 0, OW / 2, 150];
     L_(sc, 'Indoor unit', inn, 'front', W * .3, 90); L_(sc, 'Screen', inn, 'front', W - 135, 163); L_(sc, 'Louvre', inn, 'front', W / 2, 240); L_(sc, 'Smart module tray', inn, 'right', 110, 82); L_(sc, 'Filters, under the lid', inn, 'top', W / 2, 100);
     L_(sc, 'Outdoor unit', out, 'front', OW * .88, OH * .4); L_(sc, 'Fan', out, 'front', cx, OH / 2); L_(sc, 'Coated coil', out, 'back', OW / 2, OH / 2); L_(sc, 'Pipe and power connections', out, 'right', 145, OH - 90);
     return sc;
   };
   M.ceilingfan = function (p) {
-    var Rr = (p.n || 132) * 5, rod = C('y', 0, 150, 0, 15, 250, 's'), sc = scene([rod], 2 * Rr, 440, 2 * Rr), i;
+    var Rr = (p.n || 132) * 5, rod = C('y', 0, 150, 0, 15, 250, 's'), sc = scene([rod], 2 * Rr, 440, 2 * Rr, { noShadow: 1 }), i;
     kid(rod, 'end', P('y', 0, 400, 0, [[0, 30], [10, 62], [34, 66]], 'w'));
     var hub = kid(rod, 'start', P('y', 0, 86, 0, [[0, 70], [12, 110], [52, 114], [64, 80]], 'w'));
     kid(hub, 'start', P('y', 0, 60, 0, [[0, 30], [10, 66], [26, 78]], 'p'));
@@ -168,10 +175,10 @@
     if (wall) {
       var plate = RB(-80, 300, -260, 160, 220, 16, 20, 'z', 's'); plate.f.front = screw(30, 30) + screw(130, 30) + screw(30, 190) + screw(130, 190);
       var arm = kid(plate, 'front', C('z', 0, 410, -244, 20, 150, 'k')); items.push(plate, head(410, -54)); headY = 410;
-      LP(sc, 'Wall plate', [-60, 330, -244], 'front'); LP(sc, 'Wall arm', [0, 430, -170]);
+      LP(sc, 'Wall plate', [-60, 330, -244], 'front'); LP(sc, 'Wall arm', [0, 430, -170]); sc.noShadow = 1;
     } else {
       var lo = big ? 620 : 430, up = big ? 520 : 430, br = big ? 250 : 210;
-      var base = P('y', 0, 0, 0, [[0, br], [12, br], [26, br * .45], [34, 34]], 'k'); items.push(base);
+      var base = P('y', 0, 0, 0, [[0, br], [12, br], [26, br * .45], [34, 34]], 'k'); items.push(base); sc.foot = [0, 0, br, br];
       var p1 = kid(base, 'end', C('y', 0, 34, 0, 19, lo, 's')), col = kid(p1, 'end', C('y', 0, 34 + lo, 0, 25, 34, 'k')), p2 = kid(col, 'end', C('y', 0, 68 + lo, 0, 15, up, 's'));
       headY = 68 + lo + up + 40; var hd = head(headY, 0); kid(p2, 'end', hd);
       var cb = free(p1, RB(-30, lo - 120, 10, 60, 130, 26, 10, 'z', 'k')); cb.f.front = [0, 1, 2, 3].map(function (i) { return R(14, 12 + i * 28, 32, 20, i === 3 ? '#2A45C8' : '#3A3D42', '#6B6F76', 4) + T(30, 26 + i * 28, 8, ['0', '1', '2', '3'][i], 'middle', WH, 700); }).join('');
@@ -212,8 +219,8 @@
     L_(sc, 'VESA mount holes', b, 'back', W / 2 + 100, H * .5 - 100); L_(sc, 'TV box clips here', b, 'back', W * .08 + 75, H * .12 + 55); L_(sc, 'Power and main boards', b, 'back', W * .5, H * .36); L_(sc, 'Power lead', b, 'back', W * .86, H - 40);
     L_(sc, 'Screen', b, 'front', W / 2, H * .4); L_(sc, 'Power light and remote sensor', b, 'front', W / 2, H - 6);
     if (mount === 'Feet') { [W * .14, W * .86 - 26].forEach(function (u) { kid(b, 'bottom', E([[-135, 0], [135, 0], [14, Y], [-14, Y]], 'x', -W / 2 + u, 26, 'k')); }); LP(sc, 'Feet', [-W / 2 + W * .14 + 13, 10, 100]); }
-    else wallMount(sc, sc.items, Y + H / 2, -15, /Swivel/.test(mount), 100);
-    return sc;
+    else { wallMount(sc, sc.items, Y + H / 2, -15, /Swivel/.test(mount), 100); sc.noShadow = 1; }
+    sc.foot = [0, 0, W * .46, 135]; return sc;
   };
   M.monitor = function (p) {
     var inch = p.n || 27, wide = inch > 30, W = Math.round(inch * (wide ? 23.4 : 22.14) + 12), H = Math.round(inch * (wide ? 9.8 : 12.45) + 18), Y = 110, mount = (p.opt || {})['Stand or mount'] || 'Desk stand', sc = scene([], W, H + Y, 260), items = [], b, i;
@@ -234,8 +241,8 @@
       var clamp = RB(-40, 0, -260, 80, 14, 110, 12, 'y', 'k'), post = kid(clamp, 'top', C('y', 0, 14, -210, 18, cy + 20, 's'));
       var a1 = free(post, B(-18, cy - 18, -210, 36, 36, 120, 'k', { rot: ['y', 20, [0, cy, -210]] })); items.unshift(clamp, B(-18, cy - 18, -130, 36, 36, 110, 'k', { rot: ['y', -18, [0, cy, -20]] }), RB(-60, cy - 60, -34, 120, 120, 20, 10, 'z', 's'));
       LP(sc, 'Desk clamp', [0, 8, -205]); LP(sc, 'Swivel arm', [30, cy, -150]);
-    } else wallMount(sc, items, cy, -14, false, 50);
-    sc.items = items; return sc;
+    } else { wallMount(sc, items, cy, -14, false, 50); sc.noShadow = 1; }
+    sc.foot = [0, -40, 150, 120]; sc.items = items; return sc;
   };
   function remote(full, x) {
     var W = full ? 50 : 38, Ln = full ? 220 : 140, r = RB(x, 0, -Ln / 2, W, 13, Ln, 17, 'y', 'w'), s = O(W / 2, 20, 7, BLUE, INK), i, j;

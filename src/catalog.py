@@ -583,4 +583,31 @@ for _f in KITCHEN['families']:
             _v['d'][1:1] = ['Buttons sit on the top edge of the door. The screen on the front shows the time left', 'Delay start, so it can run on solar or off-peak']
             _v['s'].insert(3, ['Delay start', 'Up to 24 hours'])
 
+# Standard features every buyer expects, added to the spec sheets.
+STANDARD = {
+    'washing-machines': [['Child lock', 'Yes, hold two buttons'], ['Add clothes', 'Pause and open the door once the water is low enough'], ['End beeper', 'On or off'], ['Out of balance', 'Spreads the load and tries again by itself']],
+    'heat-pump-dryers': [['Anti-crease', 'Tumbles now and then after it stops'], ['Reverse tumble', 'Yes, so sheets don’t ball up'], ['Child lock', 'Yes, hold two buttons'], ['End beeper', 'On or off']],
+    'vented-dryers': [['Reverse tumble', 'Yes'], ['Safety', 'Cuts out if it overheats']],
+    'dishwashers': [['Rinse aid light', 'Yes'], ['Child lock', 'Yes'], ['Leak protection', 'Shuts the water off if it finds a leak']],
+    'wall-ovens': [['Light', 'On whenever it’s running. Standard globe'], ['Cooling fan', 'Keeps the knobs and the cabinet cool'], ['Child lock', 'Yes']],
+    'freestanding-ovens': [['Light', 'On whenever it’s running. Standard globe'], ['Cooling fan', 'Keeps the knobs cool'], ['Child lock', 'Yes'], ['Safety', 'Anti-tilt bracket in the box']],
+    'induction-cooktops': [['Child lock', 'Yes'], ['Auto-off', 'If a zone is left on too long']],
+    'fridges': [['Lighting', 'LED'], ['Door alarm', 'Beeps if a door is left open'], ['Built for', 'Hot kitchens: rated for 43° rooms']],
+    'fridge-or-freezers': [['Built for', 'Sheds and garages: rated for 43° rooms']],
+    'chest-freezers': [['Built for', 'Sheds and garages: rated for 43° rooms']],
+    'microwaves': [['Inside', 'Light, and a wipe-clean steel cavity']],
+    'split-systems': [['Modes', 'Cool, heat, dry, fan and auto'], ['Timer', 'On and off timers, and a sleep mode'], ['After a power cut', 'Starts again where it was']],
+    'dehumidifiers': [['After a power cut', 'Starts again where it was']],
+    'tvs': [['Speakers', '2 × 10 W. A soundbar is better'], ['Remote', 'Power, input, volume and brightness. Real buttons']],
+    'monitors': [['Controls', 'Four push buttons on the back you can find by feel']],
+    'rangehoods': [['Controls', 'Sealed push buttons']],
+    'air-fryers': [['Safety', 'Stops when you pull the drawer out']],
+    'kettles': [['Boil time', 'About 2 minutes for 1 L']],
+}
+for _c in (LAUNDRY, KITCHEN, COOLING, TECH):
+    for _f in _c['families']:
+        for _v in _f['variants']:
+            _i = next((n for n, r_ in enumerate(_v['s']) if r_[0] == 'Spare parts'), len(_v['s']))
+            _v['s'][_i:_i] = [list(x) for x in STANDARD.get(_f['id'], [])]
+
 CATS = [LAUNDRY, KITCHEN, COOLING, TECH]

@@ -152,6 +152,14 @@
     }
     var items = scene.items.slice().sort(function (a, b) { return depth(a, I) - depth(b, I); });
     var svg = items.map(function (it) { return draw(it, I); }).join('');
+    if (scene.box && !scene.noShadow && !o.vb && sp > 0.08) { // a soft shadow on the floor
+      var sh = '', fx = scene.foot || [0, 0, scene.box[0] / 2, scene.box[2] / 2];
+      [[1.12, 0.05], [1.0, 0.07], [0.86, 0.07]].forEach(function (q) {
+        var pts = [], i; for (i = 0; i < 28; i++) { var t = i / 28 * 2 * Math.PI; pts.push(P([fx[0] + Math.cos(t) * fx[2] * q[0] * 1.08, 0, fx[1] + Math.sin(t) * fx[3] * q[0] * 1.08])); }
+        sh += '<polygon points="' + str(pts) + '" fill="#111111" fill-opacity="' + q[1] + '" stroke="none"/>';
+      });
+      svg = sh + svg;
+    }
     var pad = o.pad === undefined ? 0.06 : o.pad, vb;
     if (o.fit === 'spin' && scene.box) {
       var W = scene.box[0], H = scene.box[1], D = scene.box[2], rh = Math.hypot(W, D) / 2, vh = H * cp + 2 * rh * sp, cY = -(H / 2 * cp);

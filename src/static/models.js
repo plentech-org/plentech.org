@@ -47,7 +47,7 @@
   function L_(sc, t, par, face, u, v) { sc.labels.push({ t: t, p: fp(par, face, u, v), n: NV[face] }); }
   function LP(sc, t, p, n) { sc.labels.push({ t: t, p: p, n: n ? NV[n] : null }); }
   // ---- flat details drawn on a face
-  var INK = '#111111', BLUE = '#2440F0', LB = '#6E8BFF', GLASS = '#262C34', STEEL = '#C4C8CD', GREY = '#8A8A86', WH = '#FFFFFF';
+  var INK = '#111111', BLUE = '#2440F0', LB = '#6E8BFF', GLASS = '#262C34', STEEL = '#C4C8CD', GREY = '#8A8A86', WH = '#FFFFFF', TANK = '#9DB2FF';
   function R(x, y, w, h, fill, stroke, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '"' : '') + (rx ? ' rx="' + rx + '"' : '') + '/>'; }
   function O(x, y, r, fill, stroke) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (fill || 'none') + '"' + (stroke ? ' stroke="' + stroke + '"' : '') + '/>'; }
   function L(x1, y1, x2, y2, stroke) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"' + (stroke ? ' stroke="' + stroke + '"' : '') + '/>'; }
@@ -123,28 +123,39 @@
   }
   function shelf(x, y, w, k, glass) { return PG([[x + 4, y], [x + w - 4, y], [x + w - k, y - k * .5], [x + k, y - k * .5]], glass ? '#CFE0F0' : 'none', glass ? '#7E96AE' : GREY) + (glass ? '' : lines(x + k, y - k * .5, w - 2 * k, k * .5, 3, GREY)); }
 
+  // A hose or cord: round sections joined end to end through a list of points.
+  function tube(pts, r, c) {
+    var out = [], i;
+    for (i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.hypot(dx, dy, dz), hz = Math.hypot(dx, dz);
+      out.push(C('y', a[0], a[1], a[2], r, len + r * .4, c, { rot: [['y', -Math.atan2(dz, dx) * 180 / Math.PI, a], ['z', -Math.atan2(hz, dy) * 180 / Math.PI, a]] }));
+    }
+    return out;
+  }
   var M = {};
   // ------------------------------------------------------------ laundry
   var WASH_L = [['Everyday', 'everyday'], ['Delicates', 'delicates'], ['Wool', 'wool'], ['Bedding', 'bedding']], WASH_R = [['Quick', 'quick'], ['Rinse + spin', 'rinse'], ['Drum clean', 'drum']];
   function washPanel(W, FH, x, extra, drawer) {
-    var dx = drawer ? 228 : 190, sx = W - 236, s = R(0, 0, W, FH, INK);
-    if (drawer) s += R(16, 20, 96, FH - 40, 'none', '#6B6F76', 5) + word(26, FH / 2 + 2, 17, WH) + (extra ? T(26, FH / 2 + 18, 7.5, 'AUTO DOSE', 'start', LB, 600) : T(26, FH / 2 + 18, 7.5, 'DETERGENT', 'start', GREY, 600));
-    else s += word(18, FH / 2 + 7, 20, WH);
-    s += progs(dx, FH / 2, 30, WASH_L, WASH_R, 9.5, WH);
-    s += led(sx, 16, 150, 52, '1:45', '40°  ·  1200 rpm  ·  AUTO');
-    var bs = ['TEMP', 'SPIN', 'WATER'].concat(extra ? ['DOSE'] : []).concat(['DELAY']), bw = (150 - (bs.length - 1) * 4) / bs.length;
-    bs.forEach(function (t, i) { s += btn(sx + i * (bw + 4), 78, bw, 24, t); });
-    s += startBtn(W - 44, FH / 2, 24);
+    var dw = 150, dx = drawer ? 280 : 196, sx = W - 190, sw = 130, s = R(0, 0, W, FH, INK);
+    if (drawer) {
+      s += R(12, 12, dw + 12, FH - 24, '#2B2D31', '#6B6F76', 8) + word(26, 46, 20, WH) + R(26, FH - 46, dw - 16, 20, '#17181A', '#55595F', 10);
+      s += extra ? T(26, 64, 8, 'AUTO DOSE', 'start', LB, 600) + R(100, 54, 22, 12, TANK, '#55595F', 3) + R(126, 54, 22, 12, '#C7B6FF', '#55595F', 3) : T(26, 64, 8, 'DETERGENT · SOFTENER', 'start', GREY, 600);
+    } else s += word(18, FH / 2 + 7, 20, WH);
+    s += progs(dx, FH / 2, 30, WASH_L, WASH_R, 9, WH);
+    s += led(sx, 16, sw, 54, '1:45', '40°  ·  1200  ·  AUTO');
+    var bs = ['TEMP', 'SPIN', 'WATER'].concat(extra ? ['DOSE'] : []).concat(['DELAY']), bw = (sw - (bs.length - 1) * 4) / bs.length;
+    bs.forEach(function (t, i) { s += R(sx + i * (bw + 4), 80, bw, 26, '#3A3D42', '#6B6F76', 4) + T(sx + i * (bw + 4) + bw / 2, 96, bs.length > 4 ? 5.6 : 6.6, t, 'middle', WH, 600); });
+    s += startBtn(W - 30, FH / 2, 21);
     return { s: s, dx: dx, sx: sx };
   }
   function washLabels(sc, b, face, pn, W, FH, extra, drawer) {
-    if (drawer) L_(sc, extra ? 'Dosing tanks' : 'Detergent drawer', b, face, 64, FH / 2);
-    L_(sc, 'Program dial', b, face, pn.dx, FH / 2); L_(sc, 'Screen', b, face, pn.sx + 75, 40); L_(sc, 'Push buttons', b, face, pn.sx + 75, 90); L_(sc, 'Start and pause', b, face, W - 44, FH / 2);
+    if (drawer) L_(sc, extra ? 'Dosing drawer: liquid and softener' : 'Detergent drawer', b, face, 90, FH / 2);
+    L_(sc, 'Program dial', b, face, pn.dx, FH / 2); L_(sc, 'Screen', b, face, pn.sx + 65, 40); L_(sc, 'Push buttons', b, face, pn.sx + 65, 93); L_(sc, 'Start and pause', b, face, W - 30, FH / 2);
   }
   M.washer = function (p) {
-    var W = p.w || 600, H = p.h || 850, D = p.d || 600, b = body(W, H, D), FH = 126, cx = W / 2, cy = FH + (H - FH - 70) / 2 + 4, x = p.extra, pn = washPanel(W, FH, 0, x, 1), sc = scene([b], W, H, D);
-    var rad = Math.min(W, H - FH - 70) * .4;
-    b.f.front = pn.s + L(0, H - 70, W, H - 70) + R(W - 130, H - 56, 96, 40, 'none', GREY, 3);
+    var W = p.w || 600, H = p.h || 850, D = p.d || 600, b = body(W, H, D), FH = 136, KH = 96, cx = W / 2, cy = FH + (H - FH - KH) / 2, x = p.extra, pn = washPanel(W, FH, 0, x, 1), sc = scene([b], W, H, D);
+    var rad = Math.min(W * .42, (H - FH - KH) * .47);
+    b.f.front = pn.s + L(0, FH, W, FH, GREY) + L(0, H - KH, W, H - KH) + R(0, H - KH, W, KH, '#EDEDEA', 'none') + L(0, H - KH, W, H - KH) + R(W - 150, H - 74, 110, 52, '#FFFFFF', GREY, 6) + O(W - 95, H - 48, 14, 'none', GREY);
     dialKnob(b, 'front', pn.dx, FH / 2, 28, 20);
     if (p.open) {
       b.f.front += O(cx, cy, rad, '#2A2E34', INK) + O(cx, cy, rad * .86, '#B9BDC2', GREY) + O(cx, cy, rad * .6, '#D7DADD', GREY);
@@ -157,20 +168,20 @@
       door.f.end = O(0, 0, r * .8, STEEL, INK) + O(0, 0, r * .72, GLASS, GREY) + O(0, 0, r * .5, x ? '#3A4A8A' : '#30363F', GREY) + '<path d="M ' + (-r * .5) + ' ' + (-r * .2) + ' A ' + (r * .55) + ' ' + (r * .55) + ' 0 0 1 ' + (-r * .1) + ' ' + (-r * .52) + '" fill="none" stroke="#FFFFFF"/>' + R(r * .82, -34, 12, 68, STEEL, INK, 5);
       LP(sc, 'Door', fp(b, 'front', cx, cy), 'front'); LP(sc, 'Door handle', fp(b, 'front', cx + r * .88, cy), 'front');
     }
-    washLabels(sc, b, 'front', pn, W, FH, x, 1); L_(sc, 'Pump filter', b, 'front', W - 82, H - 36);
+    washLabels(sc, b, 'front', pn, W, FH, x, 1); L_(sc, 'Pump filter', b, 'front', W - 95, H - 48);
     b.f.back = rear(W, H, { m: 1, hoses: 1 }); rearLabels(sc, b, W, H, { m: 1, hoses: 1 });
-    b.f.top = screw(30, 24) + screw(W - 30, 24); b.f.right = L(0, H - 70, D, H - 70, GREY); b.f.left = L(0, H - 70, D, H - 70, GREY);
+    b.f.top = screw(30, 24) + screw(W - 30, 24); b.f.right = L(0, H - KH, D, H - KH, GREY) + L(0, FH, D, FH, GREY); b.f.left = L(0, H - KH, D, H - KH, GREY) + L(0, FH, D, FH, GREY);
     feet(b, W, D); L_(sc, 'Levelling feet', b, 'front', 45, H);
     sc.ctl = [-W / 2 - 10, -H - 10, W + 20, FH + 20]; sc.inside = 1; return sc;
   };
   M.dryer = function (p) {
-    var vent = /vented/.test(p.name || ''), W = p.w || 600, H = p.h || 850, D = p.d || 600, b = body(W, H, D), FH = 126, cx = W / 2, cy = FH + (H - FH - 50) / 2, sc = scene([b], W, H, D), sx = W - 236, dx = 228;
+    var vent = /vented/.test(p.name || ''), W = p.w || 600, H = p.h || 850, D = p.d || 600, b = body(W, H, D), FH = 136, cx = W / 2, cy = FH + (H - FH - 50) / 2, sc = scene([b], W, H, D), sx = W - 190, dx = 280;
     var s = R(0, 0, W, FH, INK);
     if (vent) { dx = 250; s += word(18, FH / 2 + 7, 20, WH) + progs(dx, FH / 2, 30, [['Cool', 'cool'], ['Warm', 'warm'], ['Hot', 'hot']], [['30 min', 'timer'], ['60 min', 'timer'], ['90 min', 'timer']], 9.5, WH) + startBtn(W - 50, FH / 2, 24); }
     else {
-      s += R(16, 20, 96, FH - 40, 'none', '#6B6F76', 5) + word(26, FH / 2 + 2, 17, WH) + T(26, FH / 2 + 18, 7.5, 'WATER TANK', 'start', GREY, 600);
-      s += progs(dx, FH / 2, 30, [['Hot', 'hot'], ['Warm', 'warm'], ['Cool', 'cool']], [['30 min', 'timer'], ['60 min', 'timer']], 9.5, WH) + led(sx, 16, 150, 52, '0:50', 'WARM  ·  STOPS WHEN DRY');
-      s += btn(sx, 78, 73, 24, 'DELAY') + btn(sx + 77, 78, 73, 24, 'DRUM LIGHT', p.extra ? '#3A3D42' : '#26282B') + startBtn(W - 44, FH / 2, 24);
+      s += R(12, 12, 162, FH - 24, '#2B2D31', '#6B6F76', 8) + word(26, 46, 20, WH) + T(26, 64, 8, 'WATER TANK', 'start', GREY, 600) + R(26, FH - 46, 134, 20, '#17181A', '#55595F', 10);
+      s += progs(dx, FH / 2, 30, [['Hot', 'hot'], ['Warm', 'warm'], ['Cool', 'cool']], [['30 min', 'timer'], ['60 min', 'timer']], 9.5, WH) + led(sx, 16, 130, 54, '0:50', 'WARM  ·  STOPS WHEN DRY');
+      s += btn(sx, 80, 63, 26, 'DELAY') + btn(sx + 67, 80, 63, 26, p.extra ? 'LIGHT' : 'BEEP') + startBtn(W - 30, FH / 2, 21);
       s += L(0, H - 50, W, H - 50) + R(40, H - 40, 200, 28, 'none', GREY, 3);
     }
     b.f.front = s; dialKnob(b, 'front', dx, FH / 2, 28, 20);
@@ -184,14 +195,14 @@
       door.f.end = O(0, 0, r * .68, p.extra ? '#3A4A8A' : GLASS, INK) + '<path d="M ' + (-r * .45) + ' ' + (-r * .15) + ' A ' + (r * .5) + ' ' + (r * .5) + ' 0 0 1 ' + (-r * .08) + ' ' + (-r * .47) + '" fill="none" stroke="#FFFFFF"/>' + R(-r * .94, -30, 12, 60, STEEL, INK, 5);
       LP(sc, 'Door (hinge swaps sides)', fp(b, 'front', cx, cy), 'front');
     }
-    L_(sc, vent ? 'Heat and time dial' : 'Heat dial', b, 'front', dx, FH / 2); L_(sc, 'Start and pause', b, 'front', W - 46, FH / 2);
-    if (!vent) { L_(sc, 'Water tank', b, 'front', 64, FH / 2); L_(sc, 'Screen', b, 'front', sx + 75, 40); L_(sc, 'Condenser filter', b, 'front', 140, H - 26); }
+    L_(sc, vent ? 'Heat and time dial' : 'Heat dial', b, 'front', dx, FH / 2); L_(sc, 'Start and pause', b, 'front', vent ? W - 50 : W - 30, FH / 2);
+    if (!vent) { L_(sc, 'Water tank', b, 'front', 90, FH / 2); L_(sc, 'Screen', b, 'front', sx + 65, 40); L_(sc, 'Condenser filter', b, 'front', 140, H - 26); }
     b.f.back = rear(W, H, { m: 1, vents: vent ? 0 : 1 }) + (vent ? O(W / 2, H * .55, 52, GLASS, INK) : ''); rearLabels(sc, b, W, H, { m: 1 }); if (vent) L_(sc, 'Vent outlet', b, 'back', W / 2, H * .55);
     b.f.top = screw(30, 24) + screw(W - 30, 24); feet(b, W, D);
     sc.ctl = [-W / 2 - 10, -H - 10, W + 20, FH + 20]; sc.inside = 1; return sc;
   };
   M.toploader = function (p) {
-    var W = p.w || 600, H = p.h || 980, D = p.d || 620, CH = 126, b = body(W, H - CH, D), h = H - CH, sc = scene([b], W, H, D);
+    var W = p.w || 600, H = p.h || 980, D = p.d || 620, CH = 136, b = body(W, H - CH, D), h = H - CH, sc = scene([b], W, H, D);
     var con = on(b, 'top', 0, 0, W, 110, CH, 'k'), pn = washPanel(W, CH, 0, 0, 0);
     con.f.front = pn.s; dialKnob(con, 'front', pn.dx, CH / 2, 28, 18); washLabels(sc, con, 'front', pn, W, CH, 0, 0);
     if (p.open) { b.f.top = R(24, 126, W - 48, D - 150, '#2A2E34', INK, 8) + O(W / 2, 126 + (D - 150) / 2, Math.min(W, D) * .34, '#C3C7CC', GREY) + O(W / 2, 126 + (D - 150) / 2, Math.min(W, D) * .12, '#E6E8EA', GREY); L_(sc, 'Steel tub', b, 'top', W / 2, D * .6); L_(sc, 'Wash plate', b, 'top', W / 2, 126 + (D - 150) / 2); }
@@ -275,7 +286,7 @@
     sc.ctl = [-W / 2 - 10, -H - 10, W + 20, 134]; sc.inside = 1; return sc;
   };
   M.rangehood = function (p) {
-    var W = (p.n || 60) * 10, c = B(-W / 2, 0, -250, W, 60, 500, 's'), ch = on(c, 'top', W / 2 - 150, 0, 300, 270, 520, 's'), sc = scene([c], W, 580, 500);
+    var W = (p.n || 60) * 10, c = B(-W / 2, 0, -250, W, 60, 500, 's'), ch = on(c, 'top', W / 2 - 150, 0, 300, 270, 520, 's'), sc = scene([c], W, 580, 500, { noShadow: 1 });
     c.f.front = R(W / 2 - 130, 14, 260, 32, INK, INK, 6) + [0, 1, 2, 3, 4].map(function (i) { return R(W / 2 - 118 + i * 50, 20, 36, 20, i === 4 ? LB : '#3A3D42', '#6B6F76', 4) + T(W / 2 - 100 + i * 50, 34, 9, i === 4 ? '☼' : String(i + 1), 'middle', WH, 700); }).join('') + word(24, 40, 18);
     c.f.bottom = R(30, 40, W / 2 - 45, 420, STEEL, INK, 6) + R(W / 2 + 15, 40, W / 2 - 45, 420, STEEL, INK, 6) + lines(30, 40, W / 2 - 45, 420, 9, GREY) + lines(W / 2 + 15, 40, W / 2 - 45, 420, 9, GREY);
     ch.f.front = L(0, 300, 300, 300, GREY); ch.f.top = O(150, 135, 75, GLASS, INK);
@@ -367,6 +378,6 @@
   };
 
   var API = { M: M, build: function (kind, p) { return (M[kind] || M.cube)(p || {}); }, icon: function (name, px, colour) { return '<svg class="ic" viewBox="-0.6 -0.6 1.2 1.2" width="' + px + '" height="' + px + '" fill="none" stroke="' + (colour || '#111111') + '" stroke-width="0.07" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] ? ICONS[name]() : '') + '</svg>'; },
-    h: { B: B, C: C, E: E, RB: RB, rr: rr, kid: kid, body: body, on: on, knob: knob, fp: fp, L_: L_, LP: LP, R: R, O: O, L: L, PG: PG, T: T, screw: screw, mark: mark, word: word, lines: lines, ico: ico, dialKnob: dialKnob, btn: btn, led: led, startBtn: startBtn, rear: rear, rearLabels: rearLabels, feet: feet, scene: scene, cavity: cavity, shelf: shelf, POINTER: POINTER } };
+    h: { tube: tube, B: B, C: C, E: E, RB: RB, rr: rr, kid: kid, body: body, on: on, knob: knob, fp: fp, L_: L_, LP: LP, R: R, O: O, L: L, PG: PG, T: T, screw: screw, mark: mark, word: word, lines: lines, ico: ico, dialKnob: dialKnob, btn: btn, led: led, startBtn: startBtn, rear: rear, rearLabels: rearLabels, feet: feet, scene: scene, cavity: cavity, shelf: shelf, POINTER: POINTER } };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else G.Models = API;
 })(typeof window !== 'undefined' ? window : globalThis);
