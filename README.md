@@ -1,18 +1,28 @@
 # plentech.org
 
-The concept website for **Plentech**: simple, strong, reliable, repairable appliances, designed and made in Australia.
+The concept website for Plentech: simple, strong, reliable, repairable appliances.
 
-Plentech is a concept. Nothing on this site is for sale.
+Plentech is a concept. Nothing on the site is for sale.
 
-## What's here
+## How it works
 
-- `public/` is the whole website: plain HTML and CSS, with a few lines of JavaScript for the product filters and the mini PC options. No build step, no trackers, no outside requests. Fonts (Inter Tight and IBM Plex Mono, SIL Open Font License) are hosted in `public/assets/fonts`.
-- `wrangler.jsonc` tells Cloudflare to serve the `public` folder.
+- `public/` is the finished website. Cloudflare publishes it every time `main` changes.
+- `src/` is what the website is built from. Change things there, never in `public/`.
 
-## Viewing it locally
+| To change | Edit |
+| --- | --- |
+| Products, sizes, specs, add-ons | `src/catalog.py` |
+| Home, About, Repair, Support, Open designs wording | `src/pages/` |
+| Software, fair price, promise wording and the page frame | `src/build.py` |
+| Look, the step-by-step picker, the saved list | `src/static/` |
 
-Open `public/index.html` in a browser.
+Then rebuild:
 
-## Publishing
+```
+python3 src/build.py
+```
 
-Cloudflare deploys this repository automatically. Every push to `main` goes live.
+The site is plain HTML, CSS and a little JavaScript. No trackers, no cookies, no outside requests.
+"Save for later" keeps the list in the visitor's own browser and sends nothing anywhere.
+
+Fonts are Inter Tight and IBM Plex Mono, both under the SIL Open Font License.
